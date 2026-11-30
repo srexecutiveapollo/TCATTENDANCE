@@ -20,6 +20,7 @@
     --green: #1E9E63;
     --green-soft: #E1F5EA;
     --red: #D63B3B;
+    --red-dark: #991B1B;
     --red-soft: #FDECEC;
     --bg: #F4F8FA;
     --card: #FFFFFF;
@@ -158,11 +159,6 @@
     padding: 14px 16px;
     margin-bottom: 14px;
   }
-  .active-banner.overdue {
-    background: var(--orange-soft);
-    border-color: #F4C3A3;
-    border-left-color: var(--orange);
-  }
   .active-banner .ab-top {
     display: flex;
     justify-content: space-between;
@@ -178,11 +174,17 @@
     padding: 3px 9px;
     border-radius: 999px;
   }
-  .active-banner.overdue .ab-badge { background: var(--orange); }
   .ab-timer { font-weight: 800; font-size: 14px; color: #136F44; font-variant-numeric: tabular-nums; }
-  .active-banner.overdue .ab-timer { color: #A8480E; }
   .ab-meta { font-size: 13px; color: #184931; line-height: 1.5; }
-  .active-banner.overdue .ab-meta { color: #6E310B; }
+  .ab-eod {
+    margin-top: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #136F44;
+    background: rgba(255, 255, 255, 0.65);
+    border-radius: 8px;
+    padding: 5px 9px;
+  }
 
   .gps-box {
     background: #F8FBFD;
@@ -207,11 +209,6 @@
     font-weight: 700;
     white-space: nowrap;
     flex-shrink: 0;
-  }
-  .mini-btn.warn {
-    border-color: #F2B58D;
-    background: var(--orange-soft);
-    color: #A8480E;
   }
 
   .photo-box {
@@ -457,20 +454,35 @@
   }
   .primary-btn:hover { background: var(--blue-dark); }
 
-  /* ---------------- Unclosed Previous-Day Shifts ---------------- */
-  .unclosed-card { border-left: 4px solid var(--orange); }
+  /* ---------------- Out Missing Shifts (EOD Passed) ---------------- */
+  .unclosed-card { border-left: 4px solid var(--red); }
   .pending-item {
-    border: 1px solid #F4C3A3;
-    border-left: 4px solid var(--orange);
+    border: 1px solid #F3B7B7;
+    border-left: 4px solid var(--red);
     border-radius: 12px;
     padding: 12px;
     margin-bottom: 8px;
-    background: #FFF9F5;
+    background: var(--red-soft);
     font-size: 12px;
   }
   .pending-item:last-child { margin-bottom: 0; }
-  .pi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; margin-bottom: 4px; }
-  .pi-sub { color: #6E310B; line-height: 1.5; margin-bottom: 8px; }
+  .pi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; margin-bottom: 4px; color: var(--red-dark); }
+  .pi-sub { color: #7A2323; line-height: 1.5; }
+  .missed-badge {
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .missed-note {
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red-dark);
+  }
 
   .toast {
     padding: 12px 14px;
@@ -544,6 +556,7 @@
       <span class="ab-timer" id="activeTimer">00:00:00</span>
     </div>
     <div class="ab-meta" id="activeMeta"></div>
+    <div class="ab-eod">Complete Sign-Out before 11:59 PM today, otherwise it will be marked Out Missing.</div>
   </section>
 
   <!-- SHIFT COMPLETED SUMMARY CARD -->
@@ -601,7 +614,6 @@
   <section class="card hidden" id="signOutCard">
     <div class="card-title">
       <span>Sign Out (End Shift)</span>
-      <button class="mini-btn hidden" id="cancelOverdueBtn" type="button">Back</button>
     </div>
 
     <div class="field">
@@ -661,9 +673,9 @@
     </div>
   </section>
 
-  <!-- ONLY Unclosed Active Shifts from Previous Days -->
+  <!-- Previous Days' Shifts Marked Out Missing (Read-only, EOD Passed) -->
   <section class="card unclosed-card hidden" id="unclosedCard">
-    <div class="card-title">Pending Active Shifts (Sign-Out Not Punched)</div>
+    <div class="card-title">Missed Sign-Outs (Out Missing)</div>
     <div id="unclosedList"></div>
   </section>
 </main>
@@ -770,8 +782,7 @@
     profiles: [],
     selectedEmpId: localStorage.getItem('pt_emp_id') || '',
     activeShift: null,
-    isOverdueSelected: false,
-    unclosedShifts: [],
+    missedShifts: [],
     lastCompletedShift: null,
     forceShowSignIn: false,
     gps: { lat: 0, lng: 0, address: '', ready: false },
@@ -781,15 +792,42 @@
     outPreviewUrl: '',
     camKind: 'in',
     camFacing: 'user',
-    camStream: null
+    camStream: null,
+    handlingEodRollover: false
   };
 
-  /* ---------------- Live Clock & Active Timer ---------------- */
+  /* ---------------- Mark Overdue Unclosed Shifts as Out Missing ---------------- */
+  async function markOverdueOutMissing(empId) {
+    var tk = todayKey();
+    try {
+      var q = sb
+        .from('attendance')
+        .update({ status: 'Signout Missing' })
+        .is('sign_out_time', null)
+        .lt('sign_in_date', tk)
+        .neq('status', 'Signout Missing');
+      if (empId) q = q.eq('emp_id', empId);
+      await q;
+    } catch (_) {}
+  }
+
+  /* ---------------- Live Clock, Active Timer & Midnight EOD Rollover ---------------- */
   function updateClock() {
     $('clockPill').textContent = new Date().toLocaleTimeString('en-IN', {
       timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true
     });
     if (state.activeShift) {
+      var tk = todayKey();
+      if (state.activeShift.sign_in_date < tk && !state.handlingEodRollover) {
+        state.handlingEodRollover = true;
+        closeCameraModal();
+        markOverdueOutMissing(state.activeShift.emp_id).then(function () {
+          state.handlingEodRollover = false;
+          showToast('EOD (11:59 PM) passed without Sign-Out. Shift marked as Out Missing.', 'err');
+          selectPhysio(state.selectedEmpId);
+        });
+        return;
+      }
       $('activeTimer').textContent = formatLiveTimer(state.activeShift.sign_in_time);
     }
   }
@@ -1082,6 +1120,8 @@
     $('loading').classList.remove('hidden');
 
     try {
+      await markOverdueOutMissing();
+
       var profRes = await sb.from('physio_profiles').select('emp_id, name, unit').order('name', { ascending: true });
       if (profRes.error) throw profRes.error;
       state.profiles = profRes.data || [];
@@ -1131,6 +1171,9 @@
       '<span>ID: <b>' + esc(profile.emp_id) + '</b></span>';
     $('profileMeta').classList.remove('hidden');
 
+    // Ensure any previous-day open shifts for this physio are marked Signout Missing
+    await markOverdueOutMissing(empId);
+
     var tk = todayKey();
     var [openRes, todayDoneRes] = await Promise.all([
       sb.from('attendance').select('*').eq('emp_id', empId).is('sign_out_time', null).order('sign_in_time', { ascending: false }),
@@ -1144,10 +1187,8 @@
 
     var openRows = openRes.data || [];
     var todayActive = openRows.find(function (r) { return r.sign_in_date === tk; }) || null;
-    state.unclosedShifts = openRows.filter(function (r) { return r.sign_in_date < tk; });
-
+    state.missedShifts = openRows.filter(function (r) { return r.sign_in_date < tk; });
     state.activeShift = todayActive;
-    state.isOverdueSelected = false;
 
     if (opts.justCompleted) {
       state.lastCompletedShift = opts.justCompleted;
@@ -1168,12 +1209,10 @@
     var signInCard = $('signInCard');
     var signOutCard = $('signOutCard');
     var completedCard = $('completedCard');
-    var cancelBtn = $('cancelOverdueBtn');
 
     if (state.activeShift) {
       banner.classList.remove('hidden');
-      banner.classList.toggle('overdue', state.isOverdueSelected);
-      $('activeBadge').textContent = state.isOverdueSelected ? 'UNCLOSED SHIFT (PREVIOUS DAY)' : 'SHIFT ACTIVE';
+      $('activeBadge').textContent = 'SHIFT ACTIVE';
       $('activeMeta').innerHTML =
         '<b>' + esc(state.activeShift.hospital_name || 'Hospital') + '</b><br>' +
         'Signed in: ' + esc(fmtDT(state.activeShift.sign_in_time)) + '<br>' +
@@ -1182,7 +1221,6 @@
       signInCard.classList.add('hidden');
       completedCard.classList.add('hidden');
       signOutCard.classList.remove('hidden');
-      cancelBtn.classList.toggle('hidden', !state.isOverdueSelected);
       updateClock();
       captureGps();
     } else if (state.lastCompletedShift && !state.forceShowSignIn) {
@@ -1210,14 +1248,12 @@
       captureGps();
     }
 
-    renderUnclosedShifts();
+    renderMissedShifts();
   }
 
-  function renderUnclosedShifts() {
+  function renderMissedShifts() {
     var card = $('unclosedCard');
-    var list = state.unclosedShifts.filter(function (r) {
-      return !state.activeShift || r.id !== state.activeShift.id;
-    });
+    var list = state.missedShifts.slice(0, 5);
 
     if (!list.length) {
       card.classList.add('hidden');
@@ -1229,14 +1265,14 @@
       return (
         '<div class="pending-item">' +
           '<div class="pi-top">' +
-            '<span>' + esc(r.hospital_name || 'Hospital') + '</span>' +
-            '<span>' + esc(r.sign_in_date) + '</span>' +
+            '<span>' + esc(r.hospital_name || 'Hospital') + ' (' + esc(r.sign_in_date) + ')</span>' +
+            '<span class="missed-badge">OUT MISSING</span>' +
           '</div>' +
           '<div class="pi-sub">' +
             'Signed in: ' + esc(fmtDT(r.sign_in_time)) + '<br>' +
             'Location: ' + esc(r.sign_in_location || '-') +
           '</div>' +
-          '<button class="mini-btn warn" type="button" data-close-shift="' + esc(r.id) + '">Sign Out This Shift</button>' +
+          '<div class="missed-note">Sign-out was not completed before EOD (11:59 PM). Locked as Out Missing.</div>' +
         '</div>'
       );
     }).join('');
@@ -1282,7 +1318,7 @@
       }
 
       $('hospitalInput').value = '';
-      showToast('Signed in successfully!', 'ok');
+      showToast('Signed in successfully! Remember to Sign Out before 11:59 PM today.', 'ok');
       await selectPhysio(profile.emp_id);
     } catch (err) {
       swipeInCtrl.reset();
@@ -1294,6 +1330,14 @@
   async function handleSignOut() {
     hideToast();
     if (!state.activeShift) { swipeOutCtrl.reset(); return showToast('No active shift found.', 'err'); }
+
+    if (state.activeShift.sign_in_date < todayKey()) {
+      swipeOutCtrl.reset();
+      await markOverdueOutMissing(state.activeShift.emp_id);
+      showToast('Sign-out deadline (EOD 11:59 PM) has passed. Marked as Out Missing.', 'err');
+      await selectPhysio(state.selectedEmpId);
+      return;
+    }
 
     var preName = $('preNameInput').value.trim();
     var visited = $('visitedInput').value.trim();
@@ -1337,6 +1381,7 @@
         .from('attendance')
         .update(patch)
         .eq('id', state.activeShift.id)
+        .eq('sign_in_date', todayKey())
         .is('sign_out_time', null);
 
       if (upd.error) throw upd.error;
@@ -1382,26 +1427,6 @@
     state.forceShowSignIn = true;
     swipeInCtrl.reset();
     renderView();
-  });
-
-  $('unclosedList').addEventListener('click', function (e) {
-    var btn = e.target.closest && e.target.closest('[data-close-shift]');
-    if (!btn) return;
-    var id = btn.getAttribute('data-close-shift');
-    var target = state.unclosedShifts.find(function (r) { return r.id === id; });
-    if (!target) return;
-    hideToast();
-    closeCameraModal();
-    state.activeShift = target;
-    state.isOverdueSelected = true;
-    swipeOutCtrl.reset();
-    renderView();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
-  $('cancelOverdueBtn').addEventListener('click', function () {
-    hideToast();
-    selectPhysio(state.selectedEmpId);
   });
 
   updateClock();
