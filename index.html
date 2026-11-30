@@ -728,8 +728,41 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  function toIstDateKey(dateInput) {
+    var d = dateInput ? new Date(dateInput) : new Date();
+    if (isNaN(d.getTime())) return '';
+    var parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(d);
+    var map = {};
+    parts.forEach(function (p) { map[p.type] = p.value; });
+    return map.year + '-' + map.month + '-' + map.day;
+  }
+
   function todayKey() {
-    return new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+    return toIstDateKey(new Date());
+  }
+
+  function rowDateKey(r) {
+    if (!r) return '';
+    if (r.sign_in_time) {
+      var fromTime = toIstDateKey(r.sign_in_time);
+      if (fromTime) return fromTime;
+    }
+    var raw = String(r.sign_in_date || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+    return '';
+  }
+
+  function isMarkedMissingStatus(r) {
+    var st = String((r && r.status) || '').trim().toLowerCase();
+    return st === 'signout missing' || st === 'out missing';
+  }
+
+  function isTodayActiveRow(r, tk) {
+    if (!r || r.sign_out_time) return false;
+    if (isMarkedMissingStatus(r)) return false;
+    return rowDateKey(r) === tk;
   }
 
   function fmtDT(iso) {
@@ -802,12 +835,28 @@
     try {
       var q = sb
         .from('attendance')
-        .update({ status: 'Signout Missing' })
-        .is('sign_out_time', null)
-        .lt('sign_in_date', tk)
-        .neq('status', 'Signout Missing');
+        .select('id, sign_in_date, sign_in_time, status')
+        .is('sign_out_time', null);
       if (empId) q = q.eq('emp_id', empId);
-      await q;
+
+      var res = await q;
+      if (res.error || !res.data || !res.data.length) return;
+
+      var overdueIds = res.data
+        .filter(function (r) {
+          var rk = rowDateKey(r);
+          return rk && rk < tk && !isMarkedMissingStatus(r);
+        })
+        .map(function (r) { return r.id; });
+
+      for (var i = 0; i < overdueIds.length; i += 100) {
+        var chunk = overdueIds.slice(i, i + 100);
+        await sb
+          .from('attendance')
+          .update({ status: 'Signout Missing' })
+          .in('id', chunk)
+          .is('sign_out_time', null);
+      }
     } catch (_) {}
   }
 
@@ -818,7 +867,7 @@
     });
     if (state.activeShift) {
       var tk = todayKey();
-      if (state.activeShift.sign_in_date < tk && !state.handlingEodRollover) {
+      if (rowDateKey(state.activeShift) !== tk && !state.handlingEodRollover) {
         state.handlingEodRollover = true;
         closeCameraModal();
         markOverdueOutMissing(state.activeShift.emp_id).then(function () {
@@ -1171,7 +1220,6 @@
       '<span>ID: <b>' + esc(profile.emp_id) + '</b></span>';
     $('profileMeta').classList.remove('hidden');
 
-    // Ensure any previous-day open shifts for this physio are marked Signout Missing
     await markOverdueOutMissing(empId);
 
     var tk = todayKey();
@@ -1186,8 +1234,8 @@
     }
 
     var openRows = openRes.data || [];
-    var todayActive = openRows.find(function (r) { return r.sign_in_date === tk; }) || null;
-    state.missedShifts = openRows.filter(function (r) { return r.sign_in_date < tk; });
+    var todayActive = openRows.find(function (r) { return isTodayActiveRow(r, tk); }) || null;
+    state.missedShifts = openRows.filter(function (r) { return !todayActive || r.id !== todayActive.id; });
     state.activeShift = todayActive;
 
     if (opts.justCompleted) {
@@ -1265,7 +1313,7 @@
       return (
         '<div class="pending-item">' +
           '<div class="pi-top">' +
-            '<span>' + esc(r.hospital_name || 'Hospital') + ' (' + esc(r.sign_in_date) + ')</span>' +
+            '<span>' + esc(r.hospital_name || 'Hospital') + ' (' + esc(rowDateKey(r) || r.sign_in_date || '-') + ')</span>' +
             '<span class="missed-badge">OUT MISSING</span>' +
           '</div>' +
           '<div class="pi-sub">' +
@@ -1331,7 +1379,8 @@
     hideToast();
     if (!state.activeShift) { swipeOutCtrl.reset(); return showToast('No active shift found.', 'err'); }
 
-    if (state.activeShift.sign_in_date < todayKey()) {
+    var tk = todayKey();
+    if (rowDateKey(state.activeShift) !== tk || isMarkedMissingStatus(state.activeShift)) {
       swipeOutCtrl.reset();
       await markOverdueOutMissing(state.activeShift.emp_id);
       showToast('Sign-out deadline (EOD 11:59 PM) has passed. Marked as Out Missing.', 'err');
@@ -1381,7 +1430,6 @@
         .from('attendance')
         .update(patch)
         .eq('id', state.activeShift.id)
-        .eq('sign_in_date', todayKey())
         .is('sign_out_time', null);
 
       if (upd.error) throw upd.error;
