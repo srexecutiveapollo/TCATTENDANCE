@@ -1,2009 +1,1413 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Apollo Home Care — Nurses Daily Attendance</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1F5940">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Apollo Attendance">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>PhysioTrack - Attendance Punch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 <style>
-  :root{
-    --ink:#141C2B;
-    --ink-soft:#2A3548;
-    --paper:#EEF2F1;
-    --card:#FFFFFF;
-    --pulse:#2F7A5C;
-    --pulse-deep:#1B4C37;
-    --pulse-soft:#EAF3EF;
-    --line:#D8E0DD;
-    --line-soft:#E7ECEA;
-    --muted:#6A7A82;
-    --danger:#B23A2E;
-    --danger-soft:#FBEAE7;
-    --warn:#8A5A1F;
-    --radius:18px;
-    --radius-sm:10px;
-    --shadow-card:0 1px 2px rgba(20,28,43,0.05), 0 20px 40px -24px rgba(20,28,43,0.22);
-    --shadow-input:inset 0 1px 2px rgba(20,28,43,0.04);
-    --font-mono:ui-monospace,'SF Mono','Roboto Mono','Courier New',monospace;
-  }
-  *{box-sizing:border-box;}
-  html,body{height:100%;}
-  body{
-    margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-    font-size:15px;
-    line-height:1.5;
-    background:var(--paper);
-    background-image:
-      radial-gradient(circle at 15% 0%, rgba(47,122,92,0.06), transparent 40%),
-      radial-gradient(circle at 100% 100%, rgba(27,76,55,0.05), transparent 45%),
-      radial-gradient(circle at 1px 1px, rgba(20,28,43,0.035) 1px, transparent 0);
-    background-size:auto, auto, 20px 20px;
-    color:var(--ink);
-    -webkit-font-smoothing:antialiased;
-    -moz-osx-font-smoothing:grayscale;
-    display:flex;
-    justify-content:center;
-    padding:24px 16px 80px;
-    min-height:100vh;
-  }
-  .wrap{ width:100%; max-width:580px; counter-reset:chart-step; }
-
-  /* ── Update banner ─────────────────────────────── */
-  .update-banner{
-    display:none; align-items:center; gap:12px;
-    background:linear-gradient(135deg, var(--pulse-deep), var(--pulse));
-    color:#fff; border-radius:12px; padding:12px 16px; margin-bottom:16px;
-    font-size:13px; line-height:1.45;
-    box-shadow:0 8px 20px -12px rgba(27,76,55,0.6);
-  }
-  .update-banner .ub-text{ flex:1; }
-  .update-banner .ub-text b{ display:block; font-size:14px; margin-bottom:2px; }
-  .update-banner a.ub-btn{
-    background:#fff; color:var(--pulse-deep); font-weight:700; font-size:13px;
-    padding:9px 16px; border-radius:8px; text-decoration:none; white-space:nowrap; flex-shrink:0;
-    transition:transform .1s;
-  }
-  .update-banner a.ub-btn:active{ transform:scale(0.97); }
-  .update-banner .ub-dismiss{
-    background:none; border:none; color:#fff; opacity:0.7; font-size:20px;
-    line-height:1; cursor:pointer; padding:4px 6px; flex-shrink:0;
-  }
-  .update-banner .ub-dismiss:hover{ opacity:1; }
-
-  /* ── Masthead ──────────────────────────────────── */
-  .masthead{
-    display:flex; align-items:center; gap:14px;
-    margin-bottom:18px; padding:4px 8px;
-  }
-  .masthead img.logo{ height:44px; width:auto; flex-shrink:0; border-radius:8px; }
-  .masthead .divider{ width:1px; height:34px; background:var(--line); flex-shrink:0; }
-  .masthead h1{
-    font-size:17px; margin:0; font-weight:700; color:var(--ink);
-    letter-spacing:-0.015em;
-  }
-  .masthead p{
-    margin:3px 0 0; font-size:12px; color:var(--muted);
-    font-family:var(--font-mono); letter-spacing:0.01em;
+  :root {
+    --blue: #007D9D;
+    --blue-dark: #00566D;
+    --blue-soft: #E6F4F8;
+    --blue-line: #9FD3E1;
+    --orange: #F16F21;
+    --orange-dark: #D25810;
+    --orange-soft: #FFF1EA;
+    --yellow: #FCB913;
+    --green: #1E9E63;
+    --green-soft: #E1F5EA;
+    --red: #D63B3B;
+    --red-soft: #FDECEC;
+    --bg: #F4F8FA;
+    --card: #FFFFFF;
+    --ink: #12232B;
+    --muted: #5E727C;
+    --border: #DCE6EB;
+    --shadow-sm: 0 2px 8px rgba(18, 35, 43, 0.06);
+    --radius: 16px;
   }
 
-  /* ── Card ──────────────────────────────────────── */
-  .card{
-    background:var(--card);
-    border:1px solid var(--line-soft);
-    border-radius:var(--radius);
-    padding:30px 24px 24px;
-    box-shadow:var(--shadow-card);
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    padding-bottom: 40px;
+  }
+  h1, h2, h3 { font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; margin: 0; }
+  button, input, select, textarea { font-family: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  .topbar {
+    height: 60px;
+    background: #fff;
+    border-bottom: 3px solid var(--orange);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  .logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #fff;
+    flex-shrink: 0;
+    font-weight: 800;
+    color: var(--blue);
+    font-size: 14px;
+  }
+  .logo img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+  .brand-title { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 15px; color: var(--blue-dark); }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .spacer { flex: 1; }
+  .clock-pill {
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+    border: 1px solid var(--blue-line);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
   }
 
-  /* ── Fieldsets / legends ───────────────────────── */
-  fieldset{ border:none; margin:0 0 26px; padding:0; }
-  fieldset:last-of-type{ margin-bottom:0; }
-  legend{
-    counter-increment:chart-step;
-    display:flex; align-items:center; gap:10px;
-    width:100%; padding:0 0 12px; margin-bottom:16px;
-    font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
-    color:var(--pulse-deep);
-    border-bottom:1px dashed var(--line);
-  }
-  legend::before{
-    content:counter(chart-step);
-    flex-shrink:0; width:22px; height:22px; border-radius:50%;
-    background:linear-gradient(135deg, var(--pulse), var(--pulse-deep));
-    color:#fff; font-family:var(--font-mono);
-    font-size:11px; font-weight:700;
-    display:flex; align-items:center; justify-content:center;
-    box-shadow:0 2px 6px -2px rgba(27,76,55,0.5);
-  }
-  legend .pulseline{ flex:1; height:10px; opacity:0.45; color:var(--pulse); }
+  .wrap { max-width: 520px; margin: 16px auto 0; padding: 0 14px; }
 
-  /* ── Fields ────────────────────────────────────── */
-  .field{ margin-bottom:18px; }
-  .field:last-child{ margin-bottom:0; }
-  .field label{
-    display:block; font-size:13px; font-weight:600;
-    margin-bottom:8px; color:var(--ink-soft);
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
   }
-  .field label .req{ color:var(--danger); margin-left:3px; font-weight:700; }
-
-  select, input[type=text], input[type=date], input[type=time], textarea{
-    width:100%; padding:13px 14px;
-    border:1.5px solid #CBD5D2; border-radius:var(--radius-sm);
-    font-size:15px; background:#FBfCFC; color:var(--ink); font-family:inherit;
-    box-shadow:var(--shadow-input);
-    transition:border-color .15s, box-shadow .15s, background .15s;
-  }
-  input[type=date], input[type=time], #employeeId{
-    font-family:var(--font-mono); letter-spacing:0.02em;
-  }
-  select:hover, input[type=text]:hover, textarea:hover{ border-color:#B7C4C0; }
-  select:focus, input:focus, textarea:focus{
-    outline:none; border-color:var(--pulse); background:#fff;
-    box-shadow:0 0 0 3px rgba(47,122,92,0.16), var(--shadow-input);
-  }
-  input:disabled, select:disabled{
-    background:#F0F4F3; color:var(--muted); cursor:not-allowed; border-color:#DCE3E1;
-  }
-  input:read-only{ background:#F6F9F8; color:var(--ink); cursor:default; }
-  select:disabled{ -webkit-appearance:none; appearance:none; }
-  textarea{ resize:vertical; min-height:80px; line-height:1.55; }
-
-  .datetime-note{
-    font-size:12px; color:var(--muted); margin-top:10px; line-height:1.55;
-    padding-left:2px;
+  .card-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
-  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .field { margin-bottom: 13px; }
+  .field:last-child { margin-bottom: 0; }
+  .label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .req { color: var(--red); }
+  .input, .select, .textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 12px;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0, 125, 157, 0.12);
+  }
+  .textarea { min-height: 76px; resize: vertical; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
-  /* ── Info / window notes ───────────────────────── */
-  .info-note{
-    margin-bottom:16px; padding:11px 14px;
-    border-radius:10px; background:var(--pulse-soft);
-    border:1px solid #BFDBCF; color:var(--pulse-deep);
-    font-size:12.5px; line-height:1.55;
+  .profile-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--blue-soft);
+    border: 1px solid var(--blue-line);
+    border-radius: 12px;
+    margin-top: 10px;
+    font-size: 13px;
   }
-  .info-note.closed{
-    background:var(--danger-soft); border-color:#E3B4AB; color:var(--danger);
-  }
-  .info-note b{ font-weight:700; }
+  .profile-pill b { color: var(--blue-dark); }
 
-  /* ── Buttons ───────────────────────────────────── */
-  button[type=submit], .primary-btn{
-    width:100%; padding:16px;
-    border:none; border-radius:12px;
-    background:linear-gradient(135deg, var(--pulse-deep), var(--pulse));
-    color:#fff; font-size:16px; font-weight:700; letter-spacing:0.2px;
-    cursor:pointer; margin-top:8px;
-    box-shadow:0 8px 20px -10px rgba(27,76,55,0.65);
-    transition:transform .1s, box-shadow .15s, filter .15s;
-    font-family:inherit;
+  .active-banner {
+    background: var(--green-soft);
+    border: 1px solid #9BD9BA;
+    border-left: 5px solid var(--green);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 14px;
   }
-  button[type=submit]:hover, .primary-btn:hover{
-    filter:brightness(1.06);
-    box-shadow:0 10px 24px -10px rgba(27,76,55,0.7);
+  .active-banner.overdue {
+    background: var(--orange-soft);
+    border-color: #F4C3A3;
+    border-left-color: var(--orange);
   }
-  button[type=submit]:active, .primary-btn:active{ transform:scale(0.985); }
-  button[type=submit]:disabled, .primary-btn:disabled{
-    background:#B7C4BF; cursor:not-allowed; box-shadow:none; filter:none;
+  .active-banner .ab-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
   }
+  .ab-badge {
+    background: var(--green);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .active-banner.overdue .ab-badge { background: var(--orange); }
+  .ab-timer { font-weight: 800; font-size: 14px; color: #136F44; font-variant-numeric: tabular-nums; }
+  .active-banner.overdue .ab-timer { color: #A8480E; }
+  .ab-meta { font-size: 13px; color: #184931; line-height: 1.5; }
+  .active-banner.overdue .ab-meta { color: #6E310B; }
 
-  .secondary-btn{
-    width:100%; padding:15px;
-    border:1.5px solid var(--line); border-radius:12px; background:#fff;
-    color:var(--ink); font-size:15px; font-weight:600;
-    cursor:pointer; margin-top:10px; font-family:inherit;
-    transition:background .15s, border-color .15s;
+  .gps-box {
+    background: #F8FBFD;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
   }
-  .secondary-btn:hover{ background:#F6F9F8; border-color:#B7C4C0; }
-
-  /* ── Profile bar ───────────────────────────────── */
-  #profileBar{
-    display:flex; align-items:center; gap:10px;
-    font-size:13px; color:var(--ink-soft);
-    margin:0 0 22px; padding:12px 16px; line-height:1.5;
-    background:linear-gradient(135deg, #F3F8F5, #EAF3EF);
-    border:1px solid #BFDBCF; border-radius:12px;
+  .gps-text { line-height: 1.4; color: var(--ink); word-break: break-word; }
+  .gps-coords { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .mini-btn {
+    border: 1px solid var(--blue-line);
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
-  #profileBar b{ color:var(--ink); font-weight:600; }
-  #profileBar a{
-    color:var(--pulse-deep); font-weight:700; text-decoration:none;
-    margin-left:auto; flex-shrink:0; white-space:nowrap; font-size:12.5px;
-  }
-  #profileBar a:hover{ text-decoration:underline; }
-
-  /* ── Profile confirm ───────────────────────────── */
-  .profile-confirm{ text-align:center; padding:10px 4px; }
-  .profile-confirm p{
-    color:var(--muted); font-size:14px; line-height:1.6; margin:0 0 22px;
-  }
-  .profile-confirm .whobox{
-    background:linear-gradient(135deg, #F6F9F8, #EEF4F1);
-    border:1px solid var(--line); border-radius:12px;
-    padding:16px 18px; margin:0 0 20px; font-size:15px;
-    text-align:left; line-height:1.7;
-  }
-  .profile-confirm .whobox b{ color:var(--ink); font-weight:700; }
-
-  /* ── Error ─────────────────────────────────────── */
-  .errmsg{
-    font-size:13px; color:var(--danger); margin-top:12px;
-    display:none; line-height:1.55;
-    padding:10px 14px; background:var(--danger-soft);
-    border:1px solid #E3B4AB; border-radius:9px;
-  }
-  .errmsg:not(:empty){ display:block; }
-  .errmsg .retry{
-    display:inline-block; margin-top:9px; font-weight:700;
-    color:var(--pulse-deep); text-decoration:underline; cursor:pointer;
-    background:none; border:none; font-size:13px; padding:0;
-  }
-
-  .draft-restored-note{
-    margin-bottom:18px; padding:12px 14px; border-radius:10px;
-    background:var(--pulse-soft); border:1px solid #BFDBCF;
-    color:var(--pulse-deep); font-size:13px; font-weight:600; line-height:1.5;
-    animation:slideDown .3s ease-out;
-  }
-  @keyframes slideDown{
-    from{ opacity:0; transform:translateY(-6px); }
-    to{ opacity:1; transform:translateY(0); }
-  }
-
-  /* ── Photo capture ─────────────────────────────── */
-  .photo-capture-btn{
-    width:100%; padding:16px;
-    border:1.5px dashed #A9BEB8; border-radius:12px;
-    background:linear-gradient(135deg, #F6F9F8, #EEF4F1);
-    color:var(--pulse-deep); font-size:15px; font-weight:600;
-    cursor:pointer; font-family:inherit;
-    transition:background .15s, border-color .15s;
-  }
-  .photo-capture-btn:hover{ background:var(--pulse-soft); border-color:var(--pulse); }
-  .photo-preview-wrap{ margin-top:12px; }
-  .photo-preview{
-    width:100%; max-height:240px; object-fit:cover;
-    border-radius:12px; border:1px solid var(--line); display:block;
-    box-shadow:0 4px 12px -8px rgba(20,28,43,0.3);
-  }
-  .photo-retake-btn{
-    margin-top:10px; padding:10px 18px;
-    border:1.5px solid var(--line); border-radius:9px; background:#fff;
-    color:var(--ink); font-size:13.5px; font-weight:600;
-    cursor:pointer; font-family:inherit;
-    transition:background .15s;
-  }
-  .photo-retake-btn:hover{ background:#F6F9F8; }
-  .photo-note{ font-size:12px; color:var(--muted); margin-top:10px; line-height:1.55; }
-
-  /* ── Camera overlay ────────────────────────────── */
-  .cam-overlay{ position:fixed; inset:0; background:#000; z-index:1000; display:none; flex-direction:column; }
-  .cam-overlay.active{ display:flex; }
-  .cam-overlay video{ flex:1; width:100%; min-height:0; object-fit:cover; background:#000; }
-  .cam-overlay video.mirror{ transform:scaleX(-1); }
-  .cam-controls{
-    display:flex; align-items:center; justify-content:space-around;
-    padding:22px 12px 30px; background:#000; flex-shrink:0;
-  }
-  .cam-shutter{
-    width:70px; height:70px; border-radius:50%;
-    background:#fff; border:5px solid #999; padding:0;
-    transition:transform .1s, background .1s;
-  }
-  .cam-shutter:active{ background:#ddd; transform:scale(0.94); }
-  .cam-side-btn{
-    width:54px; height:54px; border-radius:50%;
-    background:#2a2a2a; color:#fff; border:none; font-size:22px; line-height:1;
-    transition:background .15s;
-  }
-  .cam-side-btn:active{ background:#444; }
-
-  /* ── Status check ──────────────────────────────── */
-  .status-check{ text-align:center; padding:44px 12px 30px; }
-  .status-check h2{ margin:0 0 8px; font-size:18px; font-weight:700; }
-  .status-check p{ margin:0; color:var(--muted); font-size:14px; }
-  .spinner{
-    width:36px; height:36px; border-radius:50%;
-    border:3px solid var(--line); border-top-color:var(--pulse);
-    margin:0 auto 20px; animation:spin .8s linear infinite;
-  }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
-
-  /* ── Shift summary box (sign-out) ──────────────── */
-  .summary-box{
-    background:linear-gradient(135deg, #F6F9F8, #EEF4F1);
-    border:1px solid var(--line); border-radius:12px;
-    padding:14px 16px; font-size:13.5px; line-height:1.8;
-    margin-bottom:20px; overflow:hidden;
-  }
-  .summary-box b{ color:var(--ink); font-weight:700; }
-  .summary-box .summary-thumb{
-    width:68px; height:68px; object-fit:cover;
-    border-radius:10px; border:1px solid var(--line);
-    float:right; margin:0 0 8px 14px;
-  }
-  .summary-box .sum-row{ display:block; }
-
-  /* ── Success screen ────────────────────────────── */
-  .success{ text-align:center; padding:30px 12px 12px; }
-  .success .check{
-    width:64px; height:64px; border-radius:50%;
-    background:linear-gradient(135deg, var(--pulse-deep), var(--pulse));
-    display:flex; align-items:center; justify-content:center;
-    margin:0 auto 20px;
-    box-shadow:0 12px 24px -12px rgba(27,76,55,0.55);
-    animation:pop .35s ease-out;
-  }
-  @keyframes pop{
-    0%{ transform:scale(0.5); opacity:0; }
-    70%{ transform:scale(1.08); }
-    100%{ transform:scale(1); opacity:1; }
-  }
-  .success .check svg{ width:32px; height:32px; stroke:#fff; }
-  .success h2{ margin:0 0 8px; font-size:20px; font-weight:700; }
-  .success p{ color:var(--muted); font-size:14px; margin:0 0 22px; }
-  .success .details{
-    text-align:left; background:#F6F9F8;
-    border:1px solid var(--line); border-radius:12px;
-    padding:16px 18px; font-size:12.5px; color:var(--ink);
-    line-height:1.85; font-family:var(--font-mono);
-  }
-  .success .details b{
-    color:var(--pulse-deep);
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    font-weight:600;
-  }
-  .success a.newentry{
-    display:inline-block; margin-top:22px;
-    color:var(--pulse-deep); font-size:14px; font-weight:700;
-    text-decoration:none; border-bottom:2px solid var(--pulse-deep);
-    padding-bottom:2px;
-  }
-  .success a.newentry:hover{ color:var(--pulse); border-color:var(--pulse); }
-  .success .primary-btn{ margin-top:22px; }
-
-  /* ── Hidden-screen utility ─────────────────────── */
-  #formArea.hidden,#signInFormArea.hidden,#signOutFormArea.hidden,
-  #successArea.hidden,#statusCheckArea.hidden,
-  #locationGateArea.hidden,#cameraGateArea.hidden,
-  #deniedHelp.hidden,#cameraDeniedHelp.hidden,
-  #profileGateArea.hidden,#profileConfirmArea.hidden,
-  #centreStaffFieldset.hidden,#profileBar.hidden{ display:none; }
-
-  /* ── Denied help screens ───────────────────────── */
-  .denied-box{
-    border:3px solid var(--danger); border-radius:var(--radius);
-    background:linear-gradient(180deg, #FDF4F2, #FBE9E5);
-    padding:22px 20px; text-align:left;
-  }
-  .denied-box .denied-title{
-    display:block; background:var(--danger); color:#fff;
-    font-size:17px; font-weight:800; text-align:center;
-    border-radius:12px; padding:14px 12px; margin:0 0 16px;
-    letter-spacing:0.02em; line-height:1.35;
-  }
-  .denied-box h3{ margin:16px 0 8px; font-size:15px; color:var(--ink); }
-  .denied-box ol{ margin:8px 0 0; padding-left:22px; }
-  .denied-box li{ font-size:14px; margin-bottom:9px; line-height:1.5; }
-  .denied-box .auto-note{
-    margin-top:18px; padding:12px 14px; border-radius:10px;
-    background:var(--pulse-soft); color:var(--pulse-deep);
-    font-size:13.5px; font-weight:600; text-align:center;
-  }
-  .denied-box .auto-note .dot{
-    display:inline-block; width:9px; height:9px; border-radius:50%;
-    background:var(--pulse); margin-right:8px;
-    animation:deniedPulse 1.2s infinite;
-  }
-  @keyframes deniedPulse{ 0%,100%{opacity:0.35;} 50%{opacity:1;} }
-
-  /* ── Location / camera gate ────────────────────── */
-  .locgate{ text-align:center; padding:24px 12px 12px; }
-  .locgate .pin{
-    width:64px; height:64px; border-radius:50%;
-    background:linear-gradient(135deg, var(--pulse-deep), var(--pulse));
-    display:flex; align-items:center; justify-content:center;
-    margin:0 auto 20px;
-    box-shadow:0 12px 24px -12px rgba(27,76,55,0.55);
-  }
-  .locgate .pin svg{ width:30px; height:30px; stroke:#fff; }
-  .locgate h2{ margin:0 0 10px; font-size:19px; color:var(--ink); font-weight:700; }
-  .locgate p{ color:var(--muted); font-size:14px; margin:0 0 24px; line-height:1.65; }
-  .locgate button{
-    width:100%; padding:16px; border:none; border-radius:12px;
-    background:linear-gradient(135deg, var(--pulse-deep), var(--pulse));
-    color:#fff; font-size:16px; font-weight:700; letter-spacing:0.2px;
-    cursor:pointer; font-family:inherit;
-    box-shadow:0 8px 20px -10px rgba(27,76,55,0.65);
-    transition:transform .1s, filter .15s;
-  }
-  .locgate button:hover{ filter:brightness(1.06); }
-  .locgate button:active{ transform:scale(0.985); }
-  .locgate button:disabled{ background:#B7C4BF; cursor:not-allowed; box-shadow:none; filter:none; }
-  .locgate .gateerr{
-    font-size:13px; color:var(--danger); margin-top:16px;
-    display:none; line-height:1.55; text-align:left;
-    padding:10px 14px; background:var(--danger-soft);
-    border:1px solid #E3B4AB; border-radius:9px;
+  .mini-btn.warn {
+    border-color: #F2B58D;
+    background: var(--orange-soft);
+    color: #A8480E;
   }
 
-  /* ── Small screens ─────────────────────────────── */
-  @media (max-width:420px){
-    body{ padding:16px 10px 60px; }
-    .card{ padding:24px 18px 20px; border-radius:14px; }
-    .masthead img.logo{ height:38px; }
-    .masthead h1{ font-size:15.5px; }
-    .masthead p{ font-size:11px; }
-    .row2{ grid-template-columns:1fr; gap:0; }
-    .row2 .field{ margin-bottom:16px; }
-    legend{ font-size:10px; }
+  .photo-box {
+    border: 2px dashed var(--blue-line);
+    background: #F8FBFD;
+    border-radius: 13px;
+    padding: 14px;
+    text-align: center;
+  }
+  .photo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+    border: 1px solid var(--blue-line);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .photo-btn:hover { background: #D7EEF5; border-color: var(--blue); }
+  .photo-hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .photo-preview {
+    margin-top: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .photo-preview img { width: 100%; max-height: 240px; object-fit: cover; display: block; }
+  .photo-meta {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    background: #fff;
+    padding: 6px 10px;
+    border-top: 1px solid var(--border);
   }
 
-  @media (prefers-reduced-motion:reduce){
-    *, *::before, *::after{
-      animation-duration:0.01ms !important;
-      animation-iteration-count:1 !important;
-      transition-duration:0.01ms !important;
-    }
+  /* ---------------- Live Camera Modal ---------------- */
+  .cam-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 20, 26, 0.86);
+    backdrop-filter: blur(4px);
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
   }
+  .cam-dialog {
+    width: 100%;
+    max-width: 460px;
+    background: #fff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  }
+  .cam-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cam-head h3 { font-size: 15px; font-weight: 800; color: var(--blue-dark); }
+  .cam-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cam-stage {
+    position: relative;
+    background: #0D171C;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .cam-stage video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cam-stage video.mirrored { transform: scaleX(-1); }
+  .cam-status {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    background: rgba(13, 23, 28, 0.8);
+  }
+  .cam-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    background: #fff;
+  }
+  .cam-capture-btn {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--blue);
+  }
+  .cam-capture-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .cam-capture-btn:hover:not(:disabled) { background: var(--blue-dark); }
+
+  /* ---------------- Swipe to Confirm Slider ---------------- */
+  .swipe-track {
+    position: relative;
+    height: 56px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    border: 2px solid var(--blue-line);
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    margin-top: 8px;
+  }
+  .swipe-track.out {
+    background: var(--orange-soft);
+    border-color: #F4B992;
+  }
+  .swipe-track.disabled {
+    opacity: 0.72;
+    pointer-events: none;
+  }
+  .swipe-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 52px;
+    background: var(--blue);
+    border-radius: 999px;
+    transition: width 0.22s ease;
+  }
+  .swipe-track.out .swipe-fill { background: var(--orange); }
+  .swipe-track.dragging .swipe-fill,
+  .swipe-track.dragging .swipe-thumb { transition: none; }
+
+  .swipe-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 36px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--blue-dark);
+    pointer-events: none;
+    letter-spacing: 0.01em;
+  }
+  .swipe-track.out .swipe-label { color: #A8480E; }
+  .swipe-track.confirmed .swipe-label { color: #fff; padding-left: 0; }
+
+  .swipe-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(0, 56, 72, 0.28);
+    cursor: grab;
+    touch-action: none;
+    transition: transform 0.22s ease;
+    z-index: 2;
+  }
+  .swipe-track.out .swipe-thumb { background: var(--orange); }
+  .swipe-thumb:active { cursor: grabbing; }
+
+  /* ---------------- Completed Shift Summary ---------------- */
+  .done-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-soft);
+    color: #136F44;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 128px 1fr;
+    gap: 8px 10px;
+    font-size: 13px;
+    background: #F8FBFD;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px;
+    margin-bottom: 14px;
+  }
+  .sg-k { color: var(--muted); font-weight: 600; }
+  .sg-v { color: var(--ink); font-weight: 700; word-break: break-word; }
+
+  .primary-btn {
+    width: 100%;
+    border: none;
+    border-radius: 13px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--blue);
+    box-shadow: var(--shadow-sm);
+  }
+  .primary-btn:hover { background: var(--blue-dark); }
+
+  /* ---------------- Unclosed Previous-Day Shifts ---------------- */
+  .unclosed-card { border-left: 4px solid var(--orange); }
+  .pending-item {
+    border: 1px solid #F4C3A3;
+    border-left: 4px solid var(--orange);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 8px;
+    background: #FFF9F5;
+    font-size: 12px;
+  }
+  .pending-item:last-child { margin-bottom: 0; }
+  .pi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .pi-sub { color: #6E310B; line-height: 1.5; margin-bottom: 8px; }
+
+  .toast {
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .toast.ok { background: var(--green-soft); color: #136F44; border: 1px solid #9BD9BA; }
+  .toast.err { background: var(--red-soft); color: var(--red); border: 1px solid #F3B7B7; }
+
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(244, 248, 250, 0.92);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 500;
+    font-weight: 700;
+    color: var(--blue-dark);
+  }
+  .spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid var(--blue-line);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <div class="update-banner" id="updateBanner">
-    <div class="ub-text"><b>Update available</b><span id="updateBannerNote">A newer version of this app is ready.</span></div>
-    <a class="ub-btn" id="updateBannerBtn" href="#" download>Download</a>
-    <button type="button" class="ub-dismiss" id="updateBannerDismiss" aria-label="Dismiss">&times;</button>
+<header class="topbar">
+  <div class="logo" id="logo">
+    <img src="/logo.png" alt="Logo" onerror="this.parentNode.textContent='PT'" />
   </div>
-
-  <div class="masthead">
-    <img class="logo" src="logo.png" alt="Apollo Home Care">
-    <div class="divider"></div>
-    <div>
-      <h1>Nurses Daily Attendance</h1>
-      <p>Sign in and sign out with location</p>
-    </div>
+  <div>
+    <div class="brand-title">Physio Lead Attendance</div>
+    <div class="brand-sub">Apollo Home Care</div>
   </div>
+  <div class="spacer"></div>
+  <div class="clock-pill" id="clockPill">--:--</div>
+</header>
 
-  <div class="card">
+<main class="wrap">
+  <div class="toast hidden" id="toast"></div>
 
-    <!-- PROFILE GATE -->
-    <div id="profileGateArea" class="hidden">
-      <fieldset>
-        <legend>Your Details<svg class="pulseline" viewBox="0 0 200 20" preserveAspectRatio="none"><polyline points="0,10 60,10 72,2 84,18 96,10 200,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></legend>
+  <!-- Physio Selector -->
+  <section class="card">
+    <div class="card-title">
+      <span>Select Physio</span>
+      <button class="mini-btn" id="refreshBtn" type="button">Refresh</button>
+    </div>
+    <div class="field">
+      <select class="select" id="profileSelect">
+        <option value="">-- Choose your name --</option>
+      </select>
+    </div>
+    <div class="profile-pill hidden" id="profileMeta"></div>
+  </section>
 
-        <div class="field">
-          <label for="pfCareCentre">Care Centre<span class="req">*</span></label>
-          <select id="pfCareCentre" required translate="no">
-            <option value="" disabled selected>Select a centre</option>
-            <option value="Mumbai">Mumbai</option>
-            <option value="Bangalore">Bangalore</option>
-            <option value="Chennai">Chennai</option>
-            <option value="Hyderabad">Hyderabad</option>
-            <option value="Madurai">Madurai</option>
-            <option value="Mysore">Mysore</option>
-            <option value="Delhi">Delhi</option>
-            <option value="Indore">Indore</option>
-            <option value="Kolkata">Kolkata</option>
-            <option value="Guwahati">Guwahati</option>
-          </select>
-        </div>
+  <!-- Active Shift Banner -->
+  <section class="active-banner hidden" id="activeBanner">
+    <div class="ab-top">
+      <span class="ab-badge" id="activeBadge">SHIFT ACTIVE</span>
+      <span class="ab-timer" id="activeTimer">00:00:00</span>
+    </div>
+    <div class="ab-meta" id="activeMeta"></div>
+  </section>
 
-        <div class="field">
-          <label for="pfNurseName">Name of the Nurse<span class="req">*</span></label>
-          <input type="text" id="pfNurseName" required placeholder="Full name">
-        </div>
+  <!-- SHIFT COMPLETED SUMMARY CARD -->
+  <section class="card hidden" id="completedCard">
+    <div class="card-title">
+      <span>Shift Details</span>
+      <span class="done-badge">&#10003; Signed Out</span>
+    </div>
+    <div class="summary-grid" id="completedSummary"></div>
+    <button class="primary-btn" id="newSignInBtn" type="button">Sign In</button>
+  </section>
 
-        <div class="field">
-          <label for="pfEmployeeId">Employee ID<span class="req">*</span></label>
-          <input type="text" id="pfEmployeeId" required placeholder="Enter your Employee ID">
-        </div>
+  <!-- SIGN IN FORM -->
+  <section class="card hidden" id="signInCard">
+    <div class="card-title">Sign In (Start Shift)</div>
 
-        <div class="field">
-          <label for="pfMobileNumber">Mobile Number<span class="req">*</span></label>
-          <input type="text" id="pfMobileNumber" inputmode="numeric" required placeholder="10-digit mobile number">
-        </div>
-
-        <div class="field">
-          <label for="pfEmpType">Emp Type<span class="req">*</span></label>
-          <select id="pfEmpType" required translate="no">
-            <option value="" disabled selected>Select employment type</option>
-            <option value="Onroll">Onroll</option>
-            <option value="AEN">AEN</option>
-            <option value="Agency">Agency</option>
-          </select>
-        </div>
-      </fieldset>
-
-      <button type="button" class="primary-btn" id="startProfileBtn">Start</button>
-      <div class="errmsg" id="profileErr"></div>
-      <div class="photo-note" style="text-align:center; margin-top:10px;">Entered once — you won't need to re-type this again on this phone. If any of this is ever wrong, it can only be corrected from our records, not by re-entering it here.</div>
+    <div class="field">
+      <label class="label" for="hospitalInput">Hospital Name <span class="req">*</span></label>
+      <input class="input" id="hospitalInput" type="text" placeholder="Enter hospital / clinic name" required />
     </div>
 
-    <!-- PROFILE CONFIRM -->
-    <div id="profileConfirmArea" class="hidden">
-      <div class="profile-confirm">
-        <p>This Employee ID is already registered to someone else:</p>
-        <div class="whobox" id="confirmProfileLine"></div>
-        <p style="margin-top:-8px;">Is this you (e.g. using a different phone), or did you enter the wrong ID?</p>
-        <button type="button" class="primary-btn" id="confirmYesBtn">Yes, this is me</button>
-        <button type="button" class="secondary-btn" id="confirmNoBtn">No, let me re-enter my details</button>
+    <div class="field">
+      <label class="label">Current GPS Location <span class="req">*</span></label>
+      <div class="gps-box">
+        <div style="min-width:0;flex:1">
+          <div class="gps-text" id="inGpsText">Fetching GPS location...</div>
+          <div class="gps-coords" id="inGpsCoords"></div>
+        </div>
+        <button class="mini-btn" id="inGpsBtn" type="button">Refresh GPS</button>
       </div>
     </div>
 
-    <!-- LOCATION GATE -->
-    <div id="locationGateArea" class="hidden">
-      <div class="locgate">
-        <div class="pin">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <div class="field">
+      <label class="label">Sign-In Selfie / Photo <span class="req">*</span> (Live Camera Only)</label>
+      <div class="photo-box">
+        <button class="photo-btn" id="inCamBtn" type="button">Open Camera</button>
+        <div class="photo-hint">Live webcam / camera capture required (file upload disabled)</div>
+        <div class="photo-preview hidden" id="inPhotoPreview">
+          <img id="inPhotoImg" src="" alt="Sign-in preview" />
+          <div class="photo-meta" id="inPhotoMeta"></div>
         </div>
-        <h2>Location access needed</h2>
-        <p>This form records your location when you sign in and sign out. Tap below and allow location access when your browser asks.</p>
-        <button type="button" id="enableLocationBtn">Enable Location &amp; Continue</button>
-        <div class="gateerr" id="gateErr"></div>
       </div>
     </div>
 
-    <!-- CAMERA GATE -->
-    <div id="cameraGateArea" class="hidden">
-      <div class="locgate">
-        <div class="pin">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    <div class="swipe-track" id="swipeSignIn" role="slider" aria-label="Swipe right to Sign In">
+      <div class="swipe-fill"></div>
+      <div class="swipe-label">Swipe right to Sign In &rarr;</div>
+      <div class="swipe-thumb">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGN OUT FORM -->
+  <section class="card hidden" id="signOutCard">
+    <div class="card-title">
+      <span>Sign Out (End Shift)</span>
+      <button class="mini-btn hidden" id="cancelOverdueBtn" type="button">Back</button>
+    </div>
+
+    <div class="field">
+      <label class="label" for="preNameInput">PRE Name <span class="req">*</span></label>
+      <input class="input" id="preNameInput" type="text" placeholder="Enter PRE name" required />
+    </div>
+
+    <div class="row-3 field">
+      <div>
+        <label class="label" for="visitedInput">Visited <span class="req">*</span></label>
+        <input class="input" id="visitedInput" type="number" min="0" inputmode="numeric" placeholder="0" required />
+      </div>
+      <div>
+        <label class="label" for="assessedInput">Assessed <span class="req">*</span></label>
+        <input class="input" id="assessedInput" type="number" min="0" inputmode="numeric" placeholder="0" required />
+      </div>
+      <div>
+        <label class="label" for="convertedInput">Converted <span class="req">*</span></label>
+        <input class="input" id="convertedInput" type="number" min="0" inputmode="numeric" placeholder="0" required />
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="remarksInput">Remarks <span class="req">*</span></label>
+      <textarea class="textarea" id="remarksInput" placeholder="Visit summary / remarks..." required></textarea>
+    </div>
+
+    <div class="field">
+      <label class="label">Sign-Out GPS Location <span class="req">*</span></label>
+      <div class="gps-box">
+        <div style="min-width:0;flex:1">
+          <div class="gps-text" id="outGpsText">Fetching GPS location...</div>
+          <div class="gps-coords" id="outGpsCoords"></div>
         </div>
-        <h2>Camera access needed</h2>
-        <p>A verification photo is required when you sign in. Tap below and allow camera access when your browser asks — the photo is taken directly on this page, not in a separate app.</p>
-        <button type="button" id="enableCameraBtn">Enable Camera &amp; Continue</button>
-        <div class="gateerr" id="cameraGateErr"></div>
+        <button class="mini-btn" id="outGpsBtn" type="button">Refresh GPS</button>
       </div>
     </div>
 
-    <!-- DENIED: LOCATION -->
-    <div id="deniedHelp" class="hidden">
-      <div class="denied-box">
-        <span class="denied-title">&#9940; ATTENDANCE NOT RECORDED<br>Location is switched OFF for this app</span>
-        <p style="margin:0 0 4px; font-size:14px;">Your attendance <b>cannot be submitted</b> until location is allowed. Please follow the steps below — this page will continue <b>automatically</b> once location is on.</p>
-        <h3>&#128241; If you are using the Apollo Attendance app:</h3>
-        <ol>
-          <li>Open your phone <b>Settings</b> &rarr; <b>Apps</b></li>
-          <li>Find <b>Apollo Attendance</b> (or <b>Chrome</b>)</li>
-          <li>Tap <b>Permissions</b> &rarr; <b>Location</b></li>
-          <li>Select <b>Allow only while using the app</b></li>
-          <li>Come back to this page</li>
-        </ol>
-        <h3>&#127760; If you opened the link in Chrome browser:</h3>
-        <ol>
-          <li>Tap the <b>&#9881;&#65039; / lock icon</b> next to the web address at the top</li>
-          <li>Tap <b>Permissions</b> &rarr; <b>Location</b> &rarr; <b>Allow</b></li>
-          <li>If you don't see it: Chrome <b>&#8942; menu</b> &rarr; <b>Settings</b> &rarr; <b>Site settings</b> &rarr; <b>Location</b> &rarr; allow this site</li>
-        </ol>
-        <h3>&#128205; Also check:</h3>
-        <ol><li>Phone's main <b>Location / GPS</b> switch is ON (swipe down from the top of the screen)</li></ol>
-        <div class="auto-note"><span class="dot"></span>Checking automatically&hellip; this page will continue on its own once location is allowed.</div>
-      </div>
-    </div>
-
-    <!-- DENIED: CAMERA -->
-    <div id="cameraDeniedHelp" class="hidden">
-      <div class="denied-box">
-        <span class="denied-title">&#9940; ATTENDANCE NOT RECORDED<br>Camera is switched OFF for this app</span>
-        <p style="margin:0 0 4px; font-size:14px;">A verification photo is required to sign in — attendance <b>cannot be submitted</b> until camera access is allowed. This page opens the camera directly, not a separate app — please follow the steps below and it will continue <b>automatically</b> once the camera is allowed.</p>
-        <h3>&#128241; If you are using the Apollo Attendance app:</h3>
-        <ol>
-          <li>Open your phone <b>Settings</b> &rarr; <b>Apps</b></li>
-          <li>Find <b>Apollo Attendance</b> (or <b>Chrome</b>)</li>
-          <li>Tap <b>Permissions</b> &rarr; <b>Camera</b></li>
-          <li>Select <b>Allow</b></li>
-          <li>Come back to this page</li>
-        </ol>
-        <h3>&#127760; If you opened the link in Chrome browser:</h3>
-        <ol>
-          <li>Tap the <b>&#9881;&#65039; / lock icon</b> next to the web address at the top</li>
-          <li>Tap <b>Permissions</b> &rarr; <b>Camera</b> &rarr; <b>Allow</b></li>
-          <li>If you don't see it: Chrome <b>&#8942; menu</b> &rarr; <b>Settings</b> &rarr; <b>Site settings</b> &rarr; <b>Camera</b> &rarr; allow this site</li>
-        </ol>
-        <div class="auto-note"><span class="dot"></span>Checking automatically&hellip; this page will continue on its own once camera access is allowed.</div>
-      </div>
-    </div>
-
-    <!-- PROFILE BAR -->
-    <div id="profileBar" class="hidden">
-      &#9989; <b id="profileBarText"></b>
-      <a href="#" id="changeProfileLink">Not you?</a>
-    </div>
-
-    <!-- STATUS CHECK -->
-    <div id="statusCheckArea" class="hidden">
-      <div class="status-check">
-        <div class="spinner"></div>
-        <h2>Checking your shift&hellip;</h2>
-        <p>Looking for an open sign-in.</p>
-        <div class="errmsg" id="statusErr" style="text-align:left;"></div>
-      </div>
-    </div>
-
-    <!-- SIGN IN FORM -->
-    <div id="signInFormArea" class="hidden">
-      <form id="signInForm" novalidate>
-
-        <fieldset id="centreStaffFieldset">
-          <legend>Centre &amp; Staff<svg class="pulseline" viewBox="0 0 200 20" preserveAspectRatio="none"><polyline points="0,10 60,10 72,2 84,18 96,10 200,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></legend>
-
-          <div class="field">
-            <label for="careCentre">Care Centre<span class="req">*</span></label>
-            <select id="careCentre" required translate="no" disabled>
-              <option value="" disabled selected>Select a centre</option>
-              <option value="Mumbai">Mumbai</option>
-              <option value="Bangalore">Bangalore</option>
-              <option value="Chennai">Chennai</option>
-              <option value="Hyderabad">Hyderabad</option>
-              <option value="Madurai">Madurai</option>
-              <option value="Mysore">Mysore</option>
-              <option value="Delhi">Delhi</option>
-              <option value="Indore">Indore</option>
-              <option value="Kolkata">Kolkata</option>
-              <option value="Guwahati">Guwahati</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="nurseName">Name of the Nurse<span class="req">*</span></label>
-            <input type="text" id="nurseName" required readonly placeholder="Full name">
-          </div>
-
-          <div class="field">
-            <label for="employeeId">Employee ID<span class="req">*</span></label>
-            <input type="text" id="employeeId" required readonly placeholder="Employee ID">
-          </div>
-
-          <div class="field">
-            <label for="empType">Emp Type<span class="req">*</span></label>
-            <select id="empType" required translate="no" disabled>
-              <option value="" disabled selected>Select employment type</option>
-              <option value="Onroll">Onroll</option>
-              <option value="AEN">AEN</option>
-              <option value="Agency">Agency</option>
-            </select>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Sign-In Time<svg class="pulseline" viewBox="0 0 200 20" preserveAspectRatio="none"><polyline points="0,10 60,10 72,2 84,18 96,10 200,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></legend>
-          <div class="row2">
-            <div class="field">
-              <label for="dutyDate">Date<span class="req">*</span></label>
-              <input type="date" id="dutyDate" required readonly>
-            </div>
-            <div class="field">
-              <label for="dutyTime">Time<span class="req">*</span></label>
-              <input type="time" id="dutyTime" required readonly>
-            </div>
-          </div>
-          <div class="datetime-note">Date and time are captured automatically when you sign in.</div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Patient &amp; Location<svg class="pulseline" viewBox="0 0 200 20" preserveAspectRatio="none"><polyline points="0,10 60,10 72,2 84,18 96,10 200,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></legend>
-          <div class="field">
-            <label for="patientName">Name of the Patient<span class="req">*</span></label>
-            <input type="text" id="patientName" required placeholder="Full name">
-          </div>
-          <div class="field">
-            <label for="locationText">Location<span class="req">*</span></label>
-            <input type="text" id="locationText" required placeholder="Enter location">
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label for="remarks">Remarks <span style="font-weight:400;color:var(--muted);">(optional)</span></label>
-            <textarea id="remarks" placeholder="Any additional notes"></textarea>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Verification Photo<svg class="pulseline" viewBox="0 0 200 20" preserveAspectRatio="none"><polyline points="0,10 60,10 72,2 84,18 96,10 200,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></legend>
-          <div class="field" style="margin-bottom:0;">
-            <label>Take a photo at sign-in<span class="req">*</span></label>
-            <button type="button" id="photoCaptureBtn" class="photo-capture-btn">📷 Open Camera</button>
-            <div class="photo-preview-wrap" id="photoPreviewWrap" style="display:none;">
-              <img id="photoPreview" class="photo-preview" alt="Sign-in photo preview">
-              <button type="button" id="photoRetakeBtn" class="photo-retake-btn">Retake</button>
-            </div>
-            <div class="photo-note">Please capture a live photo using your camera at the time of sign-in.</div>
-          </div>
-        </fieldset>
-
-        <button type="submit" id="signInSubmitBtn" disabled>Getting location…</button>
-        <div class="errmsg" id="signInErr"></div>
-      </form>
-    </div>
-
-    <!-- SIGN OUT FORM -->
-    <div id="signOutFormArea" class="hidden">
-      <form id="signOutForm" novalidate>
-
-        <fieldset>
-          <legend>Your Open Shift<svg class="pulseline" viewBox="0 0 200 20" preserveAspectRatio="none"><polyline points="0,10 60,10 72,2 84,18 96,10 200,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></legend>
-          <div class="summary-box" id="shiftSummary"></div>
-          <div class="info-note" style="margin-bottom:0;">
-            Sign-out must be done on the same day as your sign-in. If you do not sign out, the day will be marked as a <b>missing sign-out</b>.
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Sign-Out Time<svg class="pulseline" viewBox="0 0 200 20" preserveAspectRatio="none"><polyline points="0,10 60,10 72,2 84,18 96,10 200,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></legend>
-          <div class="row2">
-            <div class="field">
-              <label for="outDate">Date</label>
-              <input type="date" id="outDate" readonly>
-            </div>
-            <div class="field">
-              <label for="outTime">Time</label>
-              <input type="time" id="outTime" readonly>
-            </div>
-          </div>
-          <div class="datetime-note">Date and time are captured automatically when you sign out.</div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Location &amp; Remarks<svg class="pulseline" viewBox="0 0 200 20" preserveAspectRatio="none"><polyline points="0,10 60,10 72,2 84,18 96,10 200,10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></legend>
-          <div class="field">
-            <label for="outLocationText">Location<span class="req">*</span></label>
-            <input type="text" id="outLocationText" required placeholder="Enter location">
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label for="outRemarks">Remarks <span style="font-weight:400;color:var(--muted);">(optional)</span></label>
-            <textarea id="outRemarks" placeholder="Any additional notes"></textarea>
-          </div>
-        </fieldset>
-
-        <button type="submit" id="signOutSubmitBtn" disabled>Getting location…</button>
-        <div class="errmsg" id="signOutErr"></div>
-      </form>
-    </div>
-
-    <!-- SUCCESS -->
-    <div id="successArea" class="hidden">
-      <div class="success">
-        <div class="check">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    <div class="field">
+      <label class="label">Sign-Out Selfie / Photo <span class="req">*</span> (Live Camera Only)</label>
+      <div class="photo-box">
+        <button class="photo-btn" id="outCamBtn" type="button">Open Camera</button>
+        <div class="photo-hint">Live webcam / camera capture required (file upload disabled)</div>
+        <div class="photo-preview hidden" id="outPhotoPreview">
+          <img id="outPhotoImg" src="" alt="Sign-out preview" />
+          <div class="photo-meta" id="outPhotoMeta"></div>
         </div>
-        <h2 id="successTitle">Attendance recorded</h2>
-        <p id="successSubtitle"></p>
-        <div class="details" id="successDetails"></div>
-        <button type="button" class="primary-btn" id="successActionBtn" style="display:none;"></button>
-        <a href="#" class="newentry" id="successDoneLink" style="display:none;">Done</a>
       </div>
     </div>
 
+    <div class="swipe-track out" id="swipeSignOut" role="slider" aria-label="Swipe right to Sign Out">
+      <div class="swipe-fill"></div>
+      <div class="swipe-label">Swipe right to Sign Out &rarr;</div>
+      <div class="swipe-thumb">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONLY Unclosed Active Shifts from Previous Days -->
+  <section class="card unclosed-card hidden" id="unclosedCard">
+    <div class="card-title">Pending Active Shifts (Sign-Out Not Punched)</div>
+    <div id="unclosedList"></div>
+  </section>
+</main>
+
+<!-- Live Camera Modal -->
+<div class="cam-modal hidden" id="camModal" role="dialog" aria-modal="true" aria-labelledby="camTitle">
+  <div class="cam-dialog">
+    <div class="cam-head">
+      <h3 id="camTitle">Live Camera Capture</h3>
+      <button class="cam-close" id="camCloseBtn" type="button" aria-label="Close camera">&times;</button>
+    </div>
+    <div class="cam-stage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div class="cam-status" id="camStatus">Starting camera...</div>
+    </div>
+    <div class="cam-actions">
+      <button class="mini-btn" id="camFlipBtn" type="button">Flip Camera</button>
+      <button class="cam-capture-btn" id="camCaptureBtn" type="button" disabled>Capture Photo</button>
+    </div>
   </div>
 </div>
 
-<!-- CAMERA OVERLAY -->
-<div class="cam-overlay" id="camOverlay">
-  <video id="camVideo" autoplay playsinline muted></video>
-  <div class="cam-controls">
-    <button type="button" class="cam-side-btn" id="camCancelBtn" aria-label="Cancel">&#10005;</button>
-    <button type="button" class="cam-shutter" id="camShutterBtn" aria-label="Take photo"></button>
-    <button type="button" class="cam-side-btn" id="camFlipBtn" aria-label="Switch camera">&#8635;</button>
-  </div>
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div id="loadingMsg">Connecting to Supabase...</div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
 <script>
-  /* ============================================================
-     SUPABASE CONFIG
-     ============================================================ */
-  const SUPABASE_URL      = 'https://pdgxpgvwgnptxdvffgos.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkZ3hwZ3Z3Z25wdHhkdmZmZ29zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwODE4NzQsImV4cCI6MjEwODY1Nzg3NH0.MT7IQIbwfLumBoUQ3PaXipoJti14z10rz8NBzqMMASo';
-  const FN_URL            = SUPABASE_URL + '/functions/v1/submit-attendance';
+(function () {
+  'use strict';
 
-  /* ============================================================
-     SIGN-IN WINDOW  (device local time)
-     Set to '00:00' / '23:59' to allow sign-in any time of day.
-     ============================================================ */
-  const SIGN_IN_OPEN_HHMM  = '00:00';
-  const SIGN_IN_CLOSE_HHMM = '23:59';
-
-  /* ============================================================
-     Helpers
-     ============================================================ */
-  function hhmmToMinutes(t){
-    const p = String(t || '').split(':');
-    const h = parseInt(p[0], 10), m = parseInt(p[1], 10);
-    if (isNaN(h) || isNaN(m)) return null;
-    return h * 60 + m;
-  }
-  function isSignInWindowOpen(now){
-    const open = hhmmToMinutes(SIGN_IN_OPEN_HHMM);
-    const close = hhmmToMinutes(SIGN_IN_CLOSE_HHMM);
-    if (open === null || close === null) return { open: true, message: '' };
-    const d = now || new Date();
-    const mins = d.getHours() * 60 + d.getMinutes();
-    let inWindow;
-    if (open <= close) inWindow = mins >= open && mins <= close;
-    else inWindow = mins >= open || mins <= close;
-    return {
-      open: inWindow,
-      message: inWindow ? '' : 'Sign-in opens between ' + SIGN_IN_OPEN_HHMM + ' and ' + SIGN_IN_CLOSE_HHMM + '.'
-    };
-  }
-  function localDateStr(d){
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  function escapeHtmlLocal(str){
-    return String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  }
-  function fmtDateTime(iso){
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) +
-      ' ' + d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
-  }
-  function fmtDuration(ms){
-    if (!isFinite(ms) || ms < 0) return '—';
-    const totalMin = Math.round(ms / 60000);
-    const h = Math.floor(totalMin / 60);
-    const m = totalMin % 60;
-    return (h > 0 ? h + 'h ' : '') + m + 'm';
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('page') === 'map' || params.get('map') === '1') {
+    window.location.replace('/map');
+    return;
   }
 
-  /* ============================================================
-     Edge-function calls
-     ============================================================ */
-  async function apiPost(body, timeoutMs){
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), timeoutMs || 25000);
-    try {
-      const res = await fetch(FN_URL, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(body),
-        signal: ctrl.signal
-      });
-      const text = await res.text();
-      let data = null;
-      try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
-      if (res.ok) return { ok: true, status: res.status, data };
-      return {
-        ok: false, status: res.status,
-        message: (data && (data.error || data.message || data.hint)) || ('HTTP ' + res.status)
-      };
-    } catch (err) {
-      return { ok: false, status: 0, message: (err && err.message) || 'Network error' };
-    } finally {
-      clearTimeout(t);
-    }
+  var CFG = window.PHYSIOTRACK_CONFIG || {};
+  var TZ = CFG.TIMEZONE || 'Asia/Kolkata';
+  var BUCKET = CFG.STORAGE_BUCKET || 'attendance-photos';
+  var sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
-  async function apiPostWithRetry(body, attempts){
-    let last = null;
-    for (let i = 0; i < attempts; i++) {
-      const r = await apiPost(body);
-      if (r.ok) return r;
-      if (r.status && r.status < 500 && r.status !== 429) return r;
-      last = r;
-      if (i < attempts - 1) await new Promise(res => setTimeout(res, 1200 * (i + 1)));
-    }
-    return last || { ok:false, status:0, message:'Network error' };
+  function todayKey() {
+    return new Date().toLocaleDateString('en-CA', { timeZone: TZ });
   }
 
-  /**
-   * Fetch the open shift for an employee.
-   * Tries GET first; if the deployed edge function returns 405 (no GET branch),
-   * it falls back to POST with action:'get_open_shift'.
-   * If that also returns 405/404, we degrade to "no open shift" so the nurse
-   * at least reaches the sign-in form instead of being stuck.
-   */
-  async function fetchOpenShift(employeeId){
-    // 1) GET attempt
-    try {
-      const url = FN_URL + '?employee_id=' + encodeURIComponent(employeeId) + '&t=' + Date.now();
-      const res = await fetch(url, {
-        method: 'GET',
-        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY },
-        cache: 'no-store'
-      });
-      if (res.ok) {
-        const data = await res.json().catch(() => null);
-        return (data && data.open) ? data.open : null;
-      }
-      if (res.status !== 405 && res.status !== 404 && res.status !== 501) {
-        // A "real" error — surface it.
-        const text = await res.text();
-        let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
-        throw new Error((data && (data.error || data.message)) || ('HTTP ' + res.status));
-      }
-      // 405/404/501 → fall through to POST fallback.
-    } catch (e) {
-      // Network error on GET → try POST fallback too.
-    }
-
-    // 2) POST fallback
-    const r = await apiPost({ action: 'get_open_shift', employee_id: employeeId });
-    if (r.ok) return (r.data && r.data.open) ? r.data.open : null;
-
-    // 3) POST also not supported → degrade gracefully to "no open shift".
-    if (r.status === 405 || r.status === 404 || r.status === 501) {
-      return null;
-    }
-    throw new Error(r.message || 'Could not check shift');
-  }
-
-  /* ============================================================
-     Direct REST (profile table only)
-     ============================================================ */
-  async function sbRequest(path, { method = 'GET', body = null } = {}) {
-    const opts = {
-      method,
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-        'Content-Type': 'application/json',
-        'Prefer': method === 'POST' ? 'return=representation' : 'return=minimal'
-      }
-    };
-    if (body !== null) opts.body = typeof body === 'string' ? body : JSON.stringify(body);
-    const res = await fetch(SUPABASE_URL + path, opts);
-    const text = await res.text();
-    let data = null;
-    try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
-    if (!res.ok) {
-      const msg = (data && (data.message || data.hint || data.error)) || ('HTTP ' + res.status);
-      throw new Error(msg);
-    }
-    return data;
-  }
-
-  /* ============================================================
-     Pending submission queue
-     ============================================================ */
-  const PENDING_KEY = 'apollo_pending_submissions_v2';
-  const PENDING_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
-
-  function getPending(){
-    try {
-      const raw = localStorage.getItem(PENDING_KEY);
-      if (!raw) return [];
-      const list = JSON.parse(raw);
-      return Array.isArray(list) ? list : [];
-    } catch (e) { return []; }
-  }
-  function savePending(entry){
-    try {
-      const list = getPending().filter(p => p && p.key !== entry.key);
-      list.push(entry);
-      localStorage.setItem(PENDING_KEY, JSON.stringify(list));
-    } catch (e) {}
-  }
-  function removePending(key){
-    try {
-      const list = getPending().filter(p => p && p.key !== key);
-      localStorage.setItem(PENDING_KEY, JSON.stringify(list));
-    } catch (e) {}
-  }
-  function queueSubmission(body){
-    const key = body.action + ':' + (body.submission_id || body.employee_id);
-    savePending({ key, body, savedAt: Date.now() });
-  }
-
-  let flushInFlight = false;
-  async function flushPending(){
-    if (flushInFlight) return;
-    const list = getPending();
-    if (!list.length) return;
-    flushInFlight = true;
-    try {
-      const now = Date.now();
-      let anySuccess = false;
-      for (const entry of list) {
-        if (!entry || !entry.body) { removePending(entry && entry.key); continue; }
-        if (now - (entry.savedAt || 0) > PENDING_MAX_AGE_MS) { removePending(entry.key); continue; }
-        const r = await apiPost(entry.body);
-        const dup = r.status === 409;
-        if (r.ok || dup) { removePending(entry.key); anySuccess = true; }
-      }
-      if (anySuccess && !openShift && getSavedProfile()) checkShiftStatus();
-    } finally {
-      flushInFlight = false;
-    }
-  }
-  flushPending();
-  window.addEventListener('online', flushPending);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') flushPending();
-  });
-
-  /* ============================================================
-     In-app update checker
-     ============================================================ */
-  (function checkForAppUpdate(){
-    try {
-      const params = new URLSearchParams(location.search);
-      const qpVersion = params.get('appVersion');
-      if (qpVersion && /^\d+$/.test(qpVersion)) {
-        localStorage.setItem('apolloAppInstalledVersion', qpVersion);
-      }
-      const installedRaw = localStorage.getItem('apolloAppInstalledVersion');
-      if (!installedRaw) return;
-      const installedVersion = parseInt(installedRaw, 10);
-      fetch('apk-version.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(r => r.ok ? r.json() : null)
-        .then(info => {
-          if (!info || !info.versionCode || !info.apkUrl) return;
-          if (info.versionCode <= installedVersion) return;
-          if (localStorage.getItem('apolloAppUpdateDismissedFor') === String(info.versionCode)) return;
-          const banner = document.getElementById('updateBanner');
-          const btn = document.getElementById('updateBannerBtn');
-          const note = document.getElementById('updateBannerNote');
-          const dismissBtn = document.getElementById('updateBannerDismiss');
-          if (!banner || !btn) return;
-          btn.href = info.apkUrl;
-          if (info.versionName) note.textContent = 'Version ' + info.versionName + ' is ready to install.';
-          banner.style.display = 'flex';
-          if (dismissBtn) {
-            dismissBtn.addEventListener('click', () => {
-              localStorage.setItem('apolloAppUpdateDismissedFor', String(info.versionCode));
-              banner.style.display = 'none';
-            });
-          }
-        })
-        .catch(() => {});
-    } catch (e) {}
-  })();
-
-  /* ============================================================
-     Element refs
-     ============================================================ */
-  const profileGateArea    = document.getElementById('profileGateArea');
-  const profileConfirmArea = document.getElementById('profileConfirmArea');
-  const startProfileBtn    = document.getElementById('startProfileBtn');
-  const profileErr         = document.getElementById('profileErr');
-  const changeProfileLink  = document.getElementById('changeProfileLink');
-  const confirmYesBtn      = document.getElementById('confirmYesBtn');
-  const confirmNoBtn       = document.getElementById('confirmNoBtn');
-  const confirmProfileLine = document.getElementById('confirmProfileLine');
-  const profileBar         = document.getElementById('profileBar');
-  const profileBarText     = document.getElementById('profileBarText');
-  const centreStaffFieldset= document.getElementById('centreStaffFieldset');
-
-  const locationGateArea   = document.getElementById('locationGateArea');
-  const enableLocationBtn  = document.getElementById('enableLocationBtn');
-  const gateErr            = document.getElementById('gateErr');
-
-  const cameraGateArea     = document.getElementById('cameraGateArea');
-  const enableCameraBtn    = document.getElementById('enableCameraBtn');
-  const cameraGateErr      = document.getElementById('cameraGateErr');
-
-  const deniedHelp         = document.getElementById('deniedHelp');
-  const cameraDeniedHelp   = document.getElementById('cameraDeniedHelp');
-
-  const statusCheckArea    = document.getElementById('statusCheckArea');
-  const statusErr          = document.getElementById('statusErr');
-
-  const signInFormArea     = document.getElementById('signInFormArea');
-  const signInForm         = document.getElementById('signInForm');
-  const signInSubmitBtn    = document.getElementById('signInSubmitBtn');
-  const signInErr          = document.getElementById('signInErr');
-
-  const signOutFormArea    = document.getElementById('signOutFormArea');
-  const signOutForm        = document.getElementById('signOutForm');
-  const signOutSubmitBtn   = document.getElementById('signOutSubmitBtn');
-  const signOutErr         = document.getElementById('signOutErr');
-  const shiftSummary       = document.getElementById('shiftSummary');
-
-  const successArea        = document.getElementById('successArea');
-  const successTitle       = document.getElementById('successTitle');
-  const successSubtitle    = document.getElementById('successSubtitle');
-  const successDetails     = document.getElementById('successDetails');
-  const successActionBtn   = document.getElementById('successActionBtn');
-  const successDoneLink    = document.getElementById('successDoneLink');
-
-  const photoCaptureBtn    = document.getElementById('photoCaptureBtn');
-  const photoPreviewWrap   = document.getElementById('photoPreviewWrap');
-  const photoPreview       = document.getElementById('photoPreview');
-  const photoRetakeBtn     = document.getElementById('photoRetakeBtn');
-  const camOverlay         = document.getElementById('camOverlay');
-  const camVideo           = document.getElementById('camVideo');
-  const camShutterBtn      = document.getElementById('camShutterBtn');
-  const camCancelBtn       = document.getElementById('camCancelBtn');
-  const camFlipBtn         = document.getElementById('camFlipBtn');
-
-  /* ============================================================
-     Profile
-     ============================================================ */
-  const PROFILE_KEY = 'apollo_attendance_nurse_profile_v1';
-
-  function getSavedProfile(){
-    try {
-      const raw = localStorage.getItem(PROFILE_KEY);
-      if (!raw) return null;
-      const p = JSON.parse(raw);
-      if (!p || !p.profileToken || !p.careCentre || !p.nurseName || !p.employeeId) return null;
-      return p;
-    } catch (e) { return null; }
-  }
-  function saveProfile(p){ try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch (e) {} }
-  function clearProfile(){ try { localStorage.removeItem(PROFILE_KEY); } catch (e) {} }
-
-  function applyProfileToForm(p){
-    document.getElementById('careCentre').value = p.careCentre;
-    document.getElementById('nurseName').value  = p.nurseName;
-    document.getElementById('employeeId').value = p.employeeId;
-    document.getElementById('empType').value    = p.empType || '';
-    profileBarText.textContent = p.nurseName + ' (' + p.employeeId + ') — ' + p.careCentre;
-    centreStaffFieldset.classList.add('hidden');
-    profileBar.classList.remove('hidden');
-  }
-
-  async function submitProfileSetup(fields){
-    const profileToken = 'pt_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
-
-    const existing = await sbRequest(
-      '/rest/v1/nurse_profiles?employee_id=eq.' + encodeURIComponent(fields.employeeId) + '&select=*',
-      { method: 'GET' }
-    );
-    if (existing && existing.length) {
-      return { result: 'success', isNew: false, profile: existing[0] };
-    }
-    const inserted = await sbRequest('/rest/v1/nurse_profiles', {
-      method: 'POST',
-      body: {
-        profile_token: profileToken,
-        care_centre:   fields.careCentre,
-        nurse_name:    fields.nurseName,
-        employee_id:   fields.employeeId,
-        mobile_number: fields.mobileNumber,
-        emp_type:      fields.empType
-      }
+  function fmtDT(iso) {
+    if (!iso) return '-';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '-';
+    return d.toLocaleString('en-IN', {
+      timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', hour12: true
     });
-    const row = Array.isArray(inserted) ? inserted[0] : inserted;
-    return { result: 'success', isNew: true, profile: row };
   }
 
-  let pendingProfile = null;
-
-  startProfileBtn.addEventListener('click', async () => {
-    const careCentre   = document.getElementById('pfCareCentre').value;
-    const nurseName    = document.getElementById('pfNurseName').value.trim();
-    const employeeIdRaw= document.getElementById('pfEmployeeId').value.trim();
-    const mobileNumber = document.getElementById('pfMobileNumber').value.trim();
-    const empType      = document.getElementById('pfEmpType').value;
-
-    if (!careCentre || !nurseName || !employeeIdRaw || !empType) {
-      profileErr.textContent = 'Please fill in Care Centre, Name, Employee ID and Emp Type.';
-      profileErr.style.display = 'block';
-      return;
-    }
-    if (!/^[6-9]\d{9}$/.test(mobileNumber)) {
-      profileErr.textContent = 'Please enter a valid 10-digit mobile number.';
-      profileErr.style.display = 'block';
-      return;
-    }
-    profileErr.style.display = 'none';
-    startProfileBtn.disabled = true;
-    startProfileBtn.textContent = 'Checking…';
-
-    try {
-      const result = await submitProfileSetup({ careCentre, nurseName, employeeId: employeeIdRaw, mobileNumber, empType });
-      startProfileBtn.disabled = false;
-      startProfileBtn.textContent = 'Start';
-
-      if (!result || result.result !== 'success' || !result.profile) {
-        profileErr.textContent = 'Could not save your details. Please try again.';
-        profileErr.style.display = 'block';
-        return;
-      }
-
-      const profile = {
-        profileToken: result.profile.profile_token,
-        careCentre:   result.profile.care_centre,
-        nurseName:    result.profile.nurse_name,
-        employeeId:   result.profile.employee_id,
-        mobileNumber: result.profile.mobile_number,
-        empType:      result.profile.emp_type
-      };
-
-      if (!result.isNew && String(profile.nurseName).trim().toLowerCase() !== nurseName.toLowerCase()) {
-        pendingProfile = profile;
-        confirmProfileLine.innerHTML =
-          'Employee ID <b>' + escapeHtmlLocal(profile.employeeId) + '</b> is registered to<br><b>' +
-          escapeHtmlLocal(profile.nurseName) + '</b> — ' + escapeHtmlLocal(profile.careCentre);
-        profileGateArea.classList.add('hidden');
-        profileConfirmArea.classList.remove('hidden');
-        return;
-      }
-
-      saveProfile(profile);
-      applyProfileToForm(profile);
-      revealLocationGate();
-    } catch (err) {
-      startProfileBtn.disabled = false;
-      startProfileBtn.textContent = 'Start';
-      profileErr.textContent = 'Could not reach the server: ' + (err && err.message ? err.message : 'unknown error');
-      profileErr.style.display = 'block';
-    }
-  });
-
-  confirmYesBtn.addEventListener('click', () => {
-    if (!pendingProfile) return;
-    saveProfile(pendingProfile);
-    applyProfileToForm(pendingProfile);
-    pendingProfile = null;
-    revealLocationGate();
-  });
-
-  confirmNoBtn.addEventListener('click', () => {
-    pendingProfile = null;
-    profileConfirmArea.classList.add('hidden');
-    document.getElementById('pfEmployeeId').value = '';
-    document.getElementById('pfEmployeeId').focus();
-    profileGateArea.classList.remove('hidden');
-  });
-
-  changeProfileLink.addEventListener('click', (e) => {
-    e.preventDefault();
-    if (!window.confirm('Only do this if your Care Centre, Name or Employee ID above is wrong. Continue?')) return;
-    const current = getSavedProfile();
-    clearProfile();
-    hideAllScreens();
-    profileBar.classList.add('hidden');
-    centreStaffFieldset.classList.remove('hidden');
-    if (current) {
-      document.getElementById('pfCareCentre').value = current.careCentre;
-      document.getElementById('pfNurseName').value  = current.nurseName;
-      document.getElementById('pfEmployeeId').value = current.employeeId;
-      document.getElementById('pfEmpType').value    = current.empType || '';
-    }
-    profileErr.style.display = 'none';
-    profileGateArea.classList.remove('hidden');
-    resetShiftState();
-  });
-
-  async function resyncProfileFromServer(profile){
-    try {
-      const rows = await sbRequest(
-        '/rest/v1/nurse_profiles?profile_token=eq.' + encodeURIComponent(profile.profileToken) + '&select=*',
-        { method: 'GET' }
-      );
-      if (rows && rows.length) {
-        const r = rows[0];
-        const p = {
-          profileToken: r.profile_token,
-          careCentre:   r.care_centre,
-          nurseName:    r.nurse_name,
-          employeeId:   r.employee_id,
-          mobileNumber: r.mobile_number,
-          empType:      r.emp_type
-        };
-        if (p.careCentre !== profile.careCentre || p.nurseName !== profile.nurseName ||
-            p.employeeId !== profile.employeeId || p.mobileNumber !== profile.mobileNumber ||
-            p.empType !== profile.empType) {
-          saveProfile(p);
-          applyProfileToForm(p);
-        }
-      }
-    } catch (e) {}
+  function formatDurationSaved(startIso, endIso) {
+    var s = new Date(startIso).getTime();
+    var e = new Date(endIso).getTime();
+    if (isNaN(s) || isNaN(e) || e < s) return '0m';
+    var mins = Math.round((e - s) / 60000);
+    var h = Math.floor(mins / 60);
+    var m = mins % 60;
+    return h > 0 ? (h + 'h ' + m + 'm') : (m + 'm');
   }
 
-  /* ============================================================
-     Screen management
-     ============================================================ */
-  function hideAllScreens(){
-    [profileGateArea, profileConfirmArea, locationGateArea, cameraGateArea,
-     deniedHelp, cameraDeniedHelp, statusCheckArea, signInFormArea,
-     signOutFormArea, successArea].forEach(el => el.classList.add('hidden'));
+  function formatLiveTimer(startIso) {
+    var s = new Date(startIso).getTime();
+    if (isNaN(s)) return '00:00:00';
+    var totalSec = Math.max(0, Math.floor((Date.now() - s) / 1000));
+    var h = Math.floor(totalSec / 3600);
+    var m = Math.floor((totalSec % 3600) / 60);
+    var sec = totalSec % 60;
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
   }
 
-  let coords = null;
-  let geoState = 'pending';
-  let openShift = null;
-  let shiftCheckStarted = false;
-  let submitting = false;
-  let cameraGateCleared = false;
-
-  function resetShiftState(){
-    openShift = null;
-    shiftCheckStarted = false;
+  function sanitizePart(str) {
+    return String(str || 'USER').replace(/[^a-zA-Z0-9_-]/g, '');
   }
 
-  function gateIsActive(){ return !locationGateArea.classList.contains('hidden'); }
+  function showToast(msg, type) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast ' + (type === 'err' ? 'err' : 'ok');
+    el.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
-  function refreshSubmitState(){
-    if (submitting) return;
-    const locOk = geoState === 'ok' && !!coords;
+  function hideToast() {
+    $('toast').classList.add('hidden');
+  }
 
-    if (!signInFormArea.classList.contains('hidden')) {
-      const win = isSignInWindowOpen();
-      signInSubmitBtn.disabled = !(locOk && win.open);
-      signInSubmitBtn.textContent = !locOk ? 'Getting location…' : (!win.open ? 'Sign-in closed' : 'Sign In');
-    }
-    if (!signOutFormArea.classList.contains('hidden')) {
-      signOutSubmitBtn.disabled = !locOk;
-      signOutSubmitBtn.textContent = locOk ? 'Sign Out' : 'Getting location…';
+  var state = {
+    profiles: [],
+    selectedEmpId: localStorage.getItem('pt_emp_id') || '',
+    activeShift: null,
+    isOverdueSelected: false,
+    unclosedShifts: [],
+    lastCompletedShift: null,
+    forceShowSignIn: false,
+    gps: { lat: 0, lng: 0, address: '', ready: false },
+    inPhotoBlob: null,
+    outPhotoBlob: null,
+    inPreviewUrl: '',
+    outPreviewUrl: '',
+    camKind: 'in',
+    camFacing: 'user',
+    camStream: null
+  };
+
+  /* ---------------- Live Clock & Active Timer ---------------- */
+  function updateClock() {
+    $('clockPill').textContent = new Date().toLocaleTimeString('en-IN', {
+      timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true
+    });
+    if (state.activeShift) {
+      $('activeTimer').textContent = formatLiveTimer(state.activeShift.sign_in_time);
     }
   }
 
-  /* ============================================================
-     Location
-     ============================================================ */
-  let watchId = null;
-  let hasEverSucceeded = false;
-  let deniedPollTimer = null;
-  let autoRetryTimer = null;
+  /* ---------------- Swipe Slider Component ---------------- */
+  function createSwipeSlider(trackId, defaultText, onConfirm) {
+    var track = $(trackId);
+    var thumb = track.querySelector('.swipe-thumb');
+    var fill = track.querySelector('.swipe-fill');
+    var label = track.querySelector('.swipe-label');
 
-  function acquireLocation(){
-    geoState = 'pending'; coords = null; hasEverSucceeded = false;
-    if (gateIsActive()) {
-      gateErr.style.display = 'none';
-      enableLocationBtn.disabled = true;
-      enableLocationBtn.textContent = 'Requesting location…';
+    var dragging = false;
+    var startX = 0;
+    var currentX = 0;
+    var maxX = 0;
+    var locked = false;
+
+    function setPos(px) {
+      currentX = Math.max(0, Math.min(maxX, px));
+      thumb.style.transform = 'translateX(' + currentX + 'px)';
+      fill.style.width = (currentX + 52) + 'px';
     }
-    if (!('geolocation' in navigator)) {
-      showLocationBlocked('Location is not supported on this browser. Please use a different browser to submit attendance.');
-      return;
+
+    function reset(text) {
+      locked = false;
+      dragging = false;
+      track.classList.remove('dragging', 'confirmed', 'disabled');
+      label.innerHTML = text || defaultText;
+      thumb.style.transform = 'translateX(0px)';
+      fill.style.width = '52px';
     }
-    startWatching();
-  }
 
-  function startWatching(){
-    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-    watchId = navigator.geolocation.watchPosition(onLocationSuccess, onLocationFailure,
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 20000 });
-  }
-
-  function onLocationSuccess(pos){
-    coords = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
-    geoState = 'ok';
-    hasEverSucceeded = true;
-    hideDeniedScreen();
-    if (gateIsActive()) {
-      locationGateArea.classList.add('hidden');
-      enableLocationBtn.disabled = false;
-      enableLocationBtn.textContent = 'Enable Location & Continue';
+    function setBusy(msg) {
+      locked = true;
+      track.classList.remove('dragging');
+      track.classList.add('confirmed', 'disabled');
+      maxX = Math.max(0, track.clientWidth - thumb.offsetWidth - 10);
+      thumb.style.transform = 'translateX(' + maxX + 'px)';
+      fill.style.width = '100%';
+      label.textContent = msg;
     }
-    refreshSubmitState();
-    if (!shiftCheckStarted && getSavedProfile()) {
-      shiftCheckStarted = true;
-      checkShiftStatus();
-    }
-  }
 
-  function onLocationFailure(err){
-    if (hasEverSucceeded) return;
-    const errCode = err ? err.code : '?';
-    const errText = err ? err.message : '';
-    const genericMsg = 'Getting your location… this can take a moment, especially indoors. Retrying automatically. (code ' + errCode + (errText ? ': ' + errText : '') + ')';
-    if (err && err.code === err.PERMISSION_DENIED) { showDeniedScreen(); return; }
-    showLocationBlocked(genericMsg);
-    clearTimeout(autoRetryTimer);
-    autoRetryTimer = setTimeout(startWatching, 8000);
-  }
+    thumb.addEventListener('pointerdown', function (e) {
+      if (locked) return;
+      dragging = true;
+      maxX = Math.max(0, track.clientWidth - thumb.offsetWidth - 10);
+      startX = e.clientX - currentX;
+      track.classList.add('dragging');
+      try { thumb.setPointerCapture(e.pointerId); } catch (_) {}
+    });
 
-  function showDeniedScreen(){
-    geoState = 'blocked';
-    hideAllScreens();
-    clearInterval(deniedPollTimer);
-    deniedHelp.classList.remove('hidden');
-    deniedPollTimer = setInterval(startWatching, 4000);
-  }
+    thumb.addEventListener('pointermove', function (e) {
+      if (!dragging || locked) return;
+      setPos(e.clientX - startX);
+    });
 
-  function hideDeniedScreen(){
-    clearInterval(deniedPollTimer);
-    deniedPollTimer = null;
-    if (!deniedHelp.classList.contains('hidden')) deniedHelp.classList.add('hidden');
-  }
+    function finishDrag(e) {
+      if (!dragging || locked) return;
+      dragging = false;
+      track.classList.remove('dragging');
+      try { thumb.releasePointerCapture(e.pointerId); } catch (_) {}
 
-  if ('permissions' in navigator) {
-    navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-      status.onchange = () => { if (status.state === 'granted') { acquireLocation(); } };
-    }).catch(() => {});
-  }
-
-  function showLocationBlocked(message){
-    geoState = 'blocked';
-    if (gateIsActive()) {
-      enableLocationBtn.disabled = false;
-      enableLocationBtn.textContent = 'Enable Location & Continue';
-      gateErr.innerHTML = message;
-      gateErr.style.display = 'block';
-      return;
-    }
-    signInSubmitBtn.disabled = true;
-    signInSubmitBtn.textContent = 'Location required';
-    signOutSubmitBtn.disabled = true;
-    signOutSubmitBtn.textContent = 'Location required';
-    const target = !signOutFormArea.classList.contains('hidden') ? signOutErr : signInErr;
-    target.innerHTML = message + '<br><button type="button" class="retry" id="retryLocationBtn">Retry now</button>';
-    target.style.display = 'block';
-    const btn = document.getElementById('retryLocationBtn');
-    if (btn) btn.addEventListener('click', () => { target.style.display = 'none'; startWatching(); });
-  }
-
-  enableLocationBtn.addEventListener('click', acquireLocation);
-
-  function revealLocationGate(){
-    if ('permissions' in navigator) {
-      navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-        if (status.state === 'granted') {
-          locationGateArea.classList.add('hidden');
-          acquireLocation();
-          checkShiftStatus();
-        } else {
-          locationGateArea.classList.remove('hidden');
-        }
-      }).catch(() => { locationGateArea.classList.remove('hidden'); });
-    } else { locationGateArea.classList.remove('hidden'); }
-  }
-
-  /* ============================================================
-     Camera
-     ============================================================ */
-  let camStream = null;
-  let camFacing = 'user';
-  let capturedPhotoBase64 = '';
-  let cameraDeniedFromGate = false;
-  let cameraDeniedPollTimer = null;
-
-  function stopCamera(){
-    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-    camVideo.srcObject = null;
-    camOverlay.classList.remove('active');
-  }
-
-  async function openCameraStream(constraints){
-    const stream = await navigator.mediaDevices.getUserMedia(constraints);
-    camStream = stream;
-    camVideo.srcObject = stream;
-    camVideo.classList.toggle('mirror', camFacing === 'user');
-    camOverlay.classList.add('active');
-  }
-
-  async function startCamera(){
-    const attempts = [
-      { video: { facingMode: { ideal: camFacing }, width: { ideal: 960 }, height: { ideal: 720 } }, audio: false },
-      { video: { facingMode: { ideal: camFacing } }, audio: false },
-      { video: true, audio: false }
-    ];
-    let lastErr = null;
-    for (let i = 0; i < attempts.length; i++) {
-      try { await openCameraStream(attempts[i]); return; }
-      catch (err) {
-        lastErr = err;
-        if (i === 0 && err && (err.name === 'NotReadableError' || err.name === 'TrackStartError')) {
-          await new Promise(res => setTimeout(res, 700));
-          try { await openCameraStream(attempts[i]); return; } catch (retryErr) { lastErr = retryErr; }
-        }
-      }
-    }
-    throw lastErr;
-  }
-
-  photoCaptureBtn.addEventListener('click', async () => {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      signInErr.textContent = 'This browser cannot open the camera on this page. Please update Chrome, or use a different phone, to submit attendance.';
-      signInErr.style.display = 'block';
-      return;
-    }
-    try { await startCamera(); hideCameraDeniedScreen(); }
-    catch (err) { stopCamera(); handleCameraError(err); }
-  });
-
-  camCancelBtn.addEventListener('click', stopCamera);
-
-  camFlipBtn.addEventListener('click', async () => {
-    camFacing = (camFacing === 'user') ? 'environment' : 'user';
-    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-    try { await startCamera(); } catch (err) { stopCamera(); handleCameraError(err); }
-  });
-
-  camShutterBtn.addEventListener('click', () => {
-    if (!camVideo.videoWidth) return;
-    try {
-      const maxWidth = 640;
-      const scale = Math.min(1, maxWidth / camVideo.videoWidth);
-      const canvas = document.createElement('canvas');
-      canvas.width  = Math.round(camVideo.videoWidth * scale);
-      canvas.height = Math.round(camVideo.videoHeight * scale);
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas 2D context unavailable');
-      ctx.drawImage(camVideo, 0, 0, canvas.width, canvas.height);
-      stopCamera();
-      capturedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.6);
-      canvas.width = 0; canvas.height = 0;
-      photoPreview.src = capturedPhotoBase64;
-      photoPreviewWrap.style.display = 'block';
-      photoCaptureBtn.style.display = 'none';
-      saveDraft();
-    } catch (err) {
-      stopCamera();
-      capturedPhotoBase64 = '';
-      signInErr.textContent = 'Could not capture the photo — your phone may be low on memory. Please close other apps in the background and tap "Open Camera" to try again.';
-      signInErr.style.display = 'block';
-    }
-  });
-
-  photoRetakeBtn.addEventListener('click', () => {
-    capturedPhotoBase64 = '';
-    photoPreviewWrap.style.display = 'none';
-    photoCaptureBtn.style.display = 'block';
-    saveDraft();
-  });
-
-  function showCameraDeniedScreen(fromGate){
-    cameraDeniedFromGate = !!fromGate;
-    hideAllScreens();
-    cameraDeniedHelp.classList.remove('hidden');
-    clearInterval(cameraDeniedPollTimer);
-    cameraDeniedPollTimer = setInterval(() => {
-      startCamera().then(() => {
-        if (cameraDeniedFromGate) stopCamera();
-        hideCameraDeniedScreen();
-      }).catch(() => {});
-    }, 4000);
-  }
-
-  function hideCameraDeniedScreen(){
-    clearInterval(cameraDeniedPollTimer);
-    cameraDeniedPollTimer = null;
-    if (!cameraDeniedHelp.classList.contains('hidden')) {
-      cameraDeniedHelp.classList.add('hidden');
-      cameraGateCleared = true;
-      openSignInForm();
-    }
-  }
-
-  function handleCameraError(err){
-    if (err && err.name === 'NotAllowedError') { showCameraDeniedScreen(false); return; }
-    signInErr.innerHTML = 'Could not open the camera. Please close other apps that might be using it, then try again.' +
-      '<br><button type="button" class="retry" id="retryCameraBtn">Retry now</button>';
-    signInErr.style.display = 'block';
-    const btn = document.getElementById('retryCameraBtn');
-    if (btn) btn.addEventListener('click', () => { signInErr.style.display = 'none'; photoCaptureBtn.click(); });
-  }
-
-  if ('permissions' in navigator) {
-    navigator.permissions.query({ name: 'camera' }).then((status) => {
-      status.onchange = () => {
-        if (status.state === 'granted' && !cameraDeniedHelp.classList.contains('hidden')) {
-          startCamera().then(() => {
-            if (cameraDeniedFromGate) stopCamera();
-            hideCameraDeniedScreen();
-          }).catch(() => {});
-        }
-      };
-    }).catch(() => {});
-  }
-
-  async function acquireCameraGate(){
-    cameraGateErr.style.display = 'none';
-    enableCameraBtn.disabled = true;
-    enableCameraBtn.textContent = 'Requesting camera…';
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      cameraGateErr.textContent = 'This browser cannot open the camera. Please update Chrome, or use a different phone, to submit attendance.';
-      cameraGateErr.style.display = 'block';
-      enableCameraBtn.disabled = false;
-      enableCameraBtn.textContent = 'Enable Camera & Continue';
-      return;
-    }
-    try {
-      await startCamera();
-      stopCamera();
-      cameraGateCleared = true;
-      openSignInForm();
-    } catch (err) {
-      enableCameraBtn.disabled = false;
-      enableCameraBtn.textContent = 'Enable Camera & Continue';
-      if (err && err.name === 'NotAllowedError') { showCameraDeniedScreen(true); return; }
-      cameraGateErr.textContent = 'Could not open the camera. Please close other apps that might be using it, then try again.';
-      cameraGateErr.style.display = 'block';
-    }
-  }
-  enableCameraBtn.addEventListener('click', acquireCameraGate);
-
-  /* ============================================================
-     Shift status: sign-in vs sign-out
-     ============================================================ */
-  async function checkShiftStatus(){
-    const profile = getSavedProfile();
-    if (!profile) return;
-
-    hideAllScreens();
-    profileBar.classList.remove('hidden');
-    statusCheckArea.classList.remove('hidden');
-    statusErr.style.display = 'none';
-
-    try {
-      const open = await fetchOpenShift(profile.employeeId);
-      if (open) {
-        openShift = open;
-        openSignOutForm(open);
+      if (maxX > 0 && currentX >= maxX * 0.85) {
+        onConfirm();
       } else {
-        openShift = null;
-        proceedToSignIn();
+        setPos(0);
+      }
+    }
+
+    thumb.addEventListener('pointerup', finishDrag);
+    thumb.addEventListener('pointercancel', finishDrag);
+
+    return { reset: reset, setBusy: setBusy };
+  }
+
+  var swipeInCtrl = createSwipeSlider('swipeSignIn', 'Swipe right to Sign In &rarr;', handleSignIn);
+  var swipeOutCtrl = createSwipeSlider('swipeSignOut', 'Swipe right to Sign Out &rarr;', handleSignOut);
+
+  /* ---------------- Live Camera Capture (Webcam / Phone Camera Only) ---------------- */
+  function stopCameraStream() {
+    if (state.camStream) {
+      try {
+        state.camStream.getTracks().forEach(function (t) { t.stop(); });
+      } catch (_) {}
+      state.camStream = null;
+    }
+    var video = $('camVideo');
+    if (video) video.srcObject = null;
+  }
+
+  function closeCameraModal() {
+    stopCameraStream();
+    $('camModal').classList.add('hidden');
+    $('camCaptureBtn').disabled = true;
+  }
+
+  async function startCameraStream() {
+    stopCameraStream();
+    var video = $('camVideo');
+    var status = $('camStatus');
+    var capBtn = $('camCaptureBtn');
+
+    capBtn.disabled = true;
+    status.textContent = 'Starting camera...';
+    status.classList.remove('hidden');
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status.textContent = 'Live camera is unavailable in this browser or non-HTTPS page. File upload is disabled.';
+      return;
+    }
+
+    try {
+      var constraints = {
+        video: {
+          facingMode: { ideal: state.camFacing },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        audio: false
+      };
+
+      var stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (err) {
+        if (err && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError')) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        } else {
+          throw err;
+        }
+      }
+
+      state.camStream = stream;
+      video.srcObject = stream;
+      video.classList.toggle('mirrored', state.camFacing === 'user');
+      await video.play();
+
+      status.classList.add('hidden');
+      capBtn.disabled = false;
+    } catch (err) {
+      var msg = (err && err.name === 'NotAllowedError')
+        ? 'Camera permission denied. Please allow camera access in browser settings to punch attendance.'
+        : 'Could not access camera (' + (err && err.message ? err.message : err) + ').';
+      status.textContent = msg;
+    }
+  }
+
+  function openCamera(kind) {
+    hideToast();
+    state.camKind = kind;
+    state.camFacing = 'user';
+    $('camTitle').textContent = kind === 'out' ? 'Sign-Out Live Camera' : 'Sign-In Live Camera';
+    $('camModal').classList.remove('hidden');
+    startCameraStream();
+  }
+
+  function canvasToCompressedJpeg(canvas, quality) {
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (blob) {
+        if (!blob) return reject(new Error('Camera capture failed'));
+        if (blob.size > 160 * 1024 && quality > 0.45) {
+          canvas.toBlob(function (smaller) { resolve(smaller || blob); }, 'image/jpeg', 0.48);
+        } else {
+          resolve(blob);
+        }
+      }, 'image/jpeg', quality);
+    });
+  }
+
+  async function captureCameraFrame() {
+    var video = $('camVideo');
+    if (!state.camStream || !video.videoWidth || !video.videoHeight) {
+      return showToast('Camera is not ready yet. Please wait a second.', 'err');
+    }
+
+    $('camCaptureBtn').disabled = true;
+
+    try {
+      var vw = video.videoWidth;
+      var vh = video.videoHeight;
+      var scale = Math.min(1, 960 / Math.max(vw, vh));
+      var cw = Math.max(1, Math.round(vw * scale));
+      var ch = Math.max(1, Math.round(vh * scale));
+
+      var canvas = document.createElement('canvas');
+      canvas.width = cw;
+      canvas.height = ch;
+      var ctx = canvas.getContext('2d');
+      if (state.camFacing === 'user') {
+        ctx.translate(cw, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, 0, 0, cw, ch);
+
+      var blob = await canvasToCompressedJpeg(canvas, 0.65);
+      var compKB = Math.round(blob.size / 1024);
+      var kind = state.camKind;
+
+      if (kind === 'in') {
+        if (state.inPreviewUrl) URL.revokeObjectURL(state.inPreviewUrl);
+        state.inPhotoBlob = blob;
+        state.inPreviewUrl = URL.createObjectURL(blob);
+        $('inPhotoImg').src = state.inPreviewUrl;
+        $('inPhotoMeta').textContent = 'Live camera photo captured (' + compKB + ' KB)';
+        $('inPhotoPreview').classList.remove('hidden');
+        $('inCamBtn').textContent = 'Retake Photo';
+      } else {
+        if (state.outPreviewUrl) URL.revokeObjectURL(state.outPreviewUrl);
+        state.outPhotoBlob = blob;
+        state.outPreviewUrl = URL.createObjectURL(blob);
+        $('outPhotoImg').src = state.outPreviewUrl;
+        $('outPhotoMeta').textContent = 'Live camera photo captured (' + compKB + ' KB)';
+        $('outPhotoPreview').classList.remove('hidden');
+        $('outCamBtn').textContent = 'Retake Photo';
+      }
+
+      closeCameraModal();
+    } catch (err) {
+      $('camCaptureBtn').disabled = false;
+      showToast('Camera error: ' + (err.message || err), 'err');
+    }
+  }
+
+  async function uploadCompressedPhoto(blob, kind, empId) {
+    var now = Date.now();
+    var tk = todayKey();
+    var prefix = kind === 'out' ? 'SIGNOUT' : 'SIGNIN';
+    var filePath = tk + '/' + prefix + '_' + sanitizePart(empId) + '_' + now + '.jpg';
+
+    var up = await sb.storage.from(BUCKET).upload(filePath, blob, {
+      contentType: 'image/jpeg',
+      cacheControl: '31536000',
+      upsert: false
+    });
+    if (up.error) throw new Error('Photo upload failed: ' + up.error.message);
+
+    return sb.storage.from(BUCKET).getPublicUrl(filePath).data.publicUrl;
+  }
+
+  /* ---------------- GPS Capture + Reverse Geocode ---------------- */
+  function captureGps() {
+    var txtEl = state.activeShift ? $('outGpsText') : $('inGpsText');
+    var coordEl = state.activeShift ? $('outGpsCoords') : $('inGpsCoords');
+    txtEl.textContent = 'Fetching GPS location...';
+    coordEl.textContent = '';
+
+    if (!navigator.geolocation) {
+      txtEl.textContent = 'Geolocation is not supported on this device.';
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(async function (pos) {
+      var lat = Number(pos.coords.latitude.toFixed(6));
+      var lng = Number(pos.coords.longitude.toFixed(6));
+      state.gps = { lat: lat, lng: lng, address: lat + ', ' + lng, ready: true };
+      coordEl.textContent = lat + ', ' + lng + ' (±' + Math.round(pos.coords.accuracy || 0) + 'm)';
+      txtEl.textContent = 'Resolving street address...';
+
+      try {
+        var r = await fetch(
+          'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lng,
+          { headers: { 'Accept': 'application/json' } }
+        );
+        if (r.ok) {
+          var j = await r.json();
+          if (j && j.display_name) state.gps.address = j.display_name;
+        }
+      } catch (_) {}
+      txtEl.textContent = state.gps.address;
+    }, function (err) {
+      state.gps.ready = false;
+      txtEl.textContent = 'Location permission denied or unavailable (' + err.message + '). Tap Refresh GPS.';
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
+  }
+
+  /* ---------------- Data Loading ---------------- */
+  function renderProfileOptions() {
+    var sel = $('profileSelect');
+    sel.innerHTML = '<option value="">-- Choose your name --</option>' +
+      state.profiles.map(function (p) {
+        var selected = p.emp_id === state.selectedEmpId ? ' selected' : '';
+        return '<option value="' + esc(p.emp_id) + '"' + selected + '>' +
+          esc(p.name) + ' (' + esc(p.emp_id) + (p.unit ? ' - ' + esc(p.unit) : '') + ')' +
+          '</option>';
+      }).join('');
+  }
+
+  async function loadBootstrap() {
+    $('loadingMsg').textContent = 'Loading profiles from Supabase...';
+    $('loading').classList.remove('hidden');
+
+    try {
+      var profRes = await sb.from('physio_profiles').select('emp_id, name, unit').order('name', { ascending: true });
+      if (profRes.error) throw profRes.error;
+      state.profiles = profRes.data || [];
+
+      renderProfileOptions();
+      if (state.selectedEmpId && state.profiles.some(function (p) { return p.emp_id === state.selectedEmpId; })) {
+        await selectPhysio(state.selectedEmpId);
       }
     } catch (err) {
-      statusErr.innerHTML = 'Could not check your shift: ' + escapeHtmlLocal(err.message) +
-        '<br><button type="button" class="retry" id="retryStatusBtn">Retry now</button>';
-      statusErr.style.display = 'block';
-      const btn = document.getElementById('retryStatusBtn');
-      if (btn) btn.addEventListener('click', () => { statusErr.style.display = 'none'; checkShiftStatus(); });
+      showToast('Failed to connect to Supabase: ' + (err.message || err), 'err');
+    } finally {
+      $('loading').classList.add('hidden');
     }
   }
 
-  function proceedToSignIn(){
-    hideAllScreens();
-    profileBar.classList.remove('hidden');
-    if (cameraGateCleared) { openSignInForm(); return; }
-    if ('permissions' in navigator) {
-      navigator.permissions.query({ name: 'camera' }).then((status) => {
-        if (status.state === 'granted') { cameraGateCleared = true; openSignInForm(); }
-        else { cameraGateArea.classList.remove('hidden'); }
-      }).catch(() => { cameraGateArea.classList.remove('hidden'); });
+  async function selectPhysio(empId, opts) {
+    opts = opts || {};
+    closeCameraModal();
+    state.selectedEmpId = empId;
+    if (empId) localStorage.setItem('pt_emp_id', empId);
+    else localStorage.removeItem('pt_emp_id');
+
+    state.inPhotoBlob = null;
+    state.outPhotoBlob = null;
+    if (state.inPreviewUrl) { URL.revokeObjectURL(state.inPreviewUrl); state.inPreviewUrl = ''; }
+    if (state.outPreviewUrl) { URL.revokeObjectURL(state.outPreviewUrl); state.outPreviewUrl = ''; }
+    $('inPhotoPreview').classList.add('hidden');
+    $('outPhotoPreview').classList.add('hidden');
+    $('inCamBtn').textContent = 'Open Camera';
+    $('outCamBtn').textContent = 'Open Camera';
+    swipeInCtrl.reset();
+    swipeOutCtrl.reset();
+
+    var profile = state.profiles.find(function (p) { return p.emp_id === empId; });
+    if (!profile) {
+      $('profileMeta').classList.add('hidden');
+      $('activeBanner').classList.add('hidden');
+      $('completedCard').classList.add('hidden');
+      $('signInCard').classList.add('hidden');
+      $('signOutCard').classList.add('hidden');
+      $('unclosedCard').classList.add('hidden');
+      return;
+    }
+
+    $('profileMeta').innerHTML =
+      '<span><b>' + esc(profile.name) + '</b> &middot; ' + esc(profile.unit || 'No unit') + '</span>' +
+      '<span>ID: <b>' + esc(profile.emp_id) + '</b></span>';
+    $('profileMeta').classList.remove('hidden');
+
+    var tk = todayKey();
+    var [openRes, todayDoneRes] = await Promise.all([
+      sb.from('attendance').select('*').eq('emp_id', empId).is('sign_out_time', null).order('sign_in_time', { ascending: false }),
+      sb.from('attendance').select('*').eq('emp_id', empId).eq('sign_in_date', tk).not('sign_out_time', 'is', null).order('sign_out_time', { ascending: false }).limit(1)
+    ]);
+
+    if (openRes.error) {
+      showToast('Could not load shifts: ' + openRes.error.message, 'err');
+      return;
+    }
+
+    var openRows = openRes.data || [];
+    var todayActive = openRows.find(function (r) { return r.sign_in_date === tk; }) || null;
+    state.unclosedShifts = openRows.filter(function (r) { return r.sign_in_date < tk; });
+
+    state.activeShift = todayActive;
+    state.isOverdueSelected = false;
+
+    if (opts.justCompleted) {
+      state.lastCompletedShift = opts.justCompleted;
+      state.forceShowSignIn = false;
+    } else if (!todayActive && todayDoneRes.data && todayDoneRes.data.length) {
+      state.lastCompletedShift = todayDoneRes.data[0];
+      state.forceShowSignIn = false;
     } else {
-      cameraGateArea.classList.remove('hidden');
+      state.lastCompletedShift = null;
+      state.forceShowSignIn = false;
     }
+
+    renderView();
   }
 
-  /* ============================================================
-     Sign-in / sign-out forms
-     ============================================================ */
-  const dutyDateEl = document.getElementById('dutyDate');
-  const dutyTimeEl = document.getElementById('dutyTime');
-  const outDateEl  = document.getElementById('outDate');
-  const outTimeEl  = document.getElementById('outTime');
+  function renderView() {
+    var banner = $('activeBanner');
+    var signInCard = $('signInCard');
+    var signOutCard = $('signOutCard');
+    var completedCard = $('completedCard');
+    var cancelBtn = $('cancelOverdueBtn');
 
-  function tickClock(){
-    const now = new Date();
-    dutyDateEl.value = localDateStr(now);
-    dutyTimeEl.value = now.toTimeString().slice(0,5);
-    outDateEl.value  = localDateStr(now);
-    outTimeEl.value  = now.toTimeString().slice(0,5);
-    refreshSubmitState();
+    if (state.activeShift) {
+      banner.classList.remove('hidden');
+      banner.classList.toggle('overdue', state.isOverdueSelected);
+      $('activeBadge').textContent = state.isOverdueSelected ? 'UNCLOSED SHIFT (PREVIOUS DAY)' : 'SHIFT ACTIVE';
+      $('activeMeta').innerHTML =
+        '<b>' + esc(state.activeShift.hospital_name || 'Hospital') + '</b><br>' +
+        'Signed in: ' + esc(fmtDT(state.activeShift.sign_in_time)) + '<br>' +
+        'Location: ' + esc(state.activeShift.sign_in_location || '-');
+
+      signInCard.classList.add('hidden');
+      completedCard.classList.add('hidden');
+      signOutCard.classList.remove('hidden');
+      cancelBtn.classList.toggle('hidden', !state.isOverdueSelected);
+      updateClock();
+      captureGps();
+    } else if (state.lastCompletedShift && !state.forceShowSignIn) {
+      var r = state.lastCompletedShift;
+      banner.classList.add('hidden');
+      signInCard.classList.add('hidden');
+      signOutCard.classList.add('hidden');
+      completedCard.classList.remove('hidden');
+
+      $('completedSummary').innerHTML =
+        '<span class="sg-k">Hospital Name</span><span class="sg-v">' + esc(r.hospital_name || '-') + '</span>' +
+        '<span class="sg-k">Sign In</span><span class="sg-v">' + esc(fmtDT(r.sign_in_time)) + '</span>' +
+        '<span class="sg-k">Sign Out</span><span class="sg-v">' + esc(fmtDT(r.sign_out_time)) + '</span>' +
+        '<span class="sg-k">Duration</span><span class="sg-v">' + esc(r.duration || '-') + '</span>' +
+        '<span class="sg-k">PRE Name</span><span class="sg-v">' + esc(r.pre_name || '-') + '</span>' +
+        '<span class="sg-k">Patients Visited</span><span class="sg-v">' + esc(r.patients_visited || '0') + '</span>' +
+        '<span class="sg-k">Assessments Done</span><span class="sg-v">' + esc(r.assessments_done || '0') + '</span>' +
+        '<span class="sg-k">Converted</span><span class="sg-v">' + esc(r.converted || '0') + '</span>' +
+        '<span class="sg-k">Remarks</span><span class="sg-v">' + esc(r.remarks || '-') + '</span>';
+    } else {
+      banner.classList.add('hidden');
+      completedCard.classList.add('hidden');
+      signOutCard.classList.add('hidden');
+      signInCard.classList.remove('hidden');
+      captureGps();
+    }
+
+    renderUnclosedShifts();
   }
 
-  let draftRestored = false;
-  function openSignInForm(){
-    hideAllScreens();
-    profileBar.classList.remove('hidden');
-    signInFormArea.classList.remove('hidden');
-    tickClock();
-    if (!draftRestored) { draftRestored = true; restoreDraftIfAny(); }
-    refreshSubmitState();
-  }
+  function renderUnclosedShifts() {
+    var card = $('unclosedCard');
+    var list = state.unclosedShifts.filter(function (r) {
+      return !state.activeShift || r.id !== state.activeShift.id;
+    });
 
-  signInForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    signInErr.style.display = 'none';
-
-    const profile = getSavedProfile();
-    if (!profile) { clearProfile(); hideAllScreens(); profileGateArea.classList.remove('hidden'); return; }
-
-    if (!isSignInWindowOpen().open) {
-      signInErr.textContent = isSignInWindowOpen().message;
-      signInErr.style.display = 'block';
-      return;
-    }
-    if (!signInForm.checkValidity()) { signInForm.reportValidity(); return; }
-    if (!capturedPhotoBase64) {
-      signInErr.textContent = 'Please take a verification photo before signing in.';
-      signInErr.style.display = 'block';
-      return;
-    }
-    if (geoState !== 'ok' || !coords) {
-      showLocationBlocked('Location has not been captured yet. Please wait a moment or tap Retry.');
-      return;
-    }
-
-    submitting = true;
-    signInSubmitBtn.disabled = true;
-    signInSubmitBtn.textContent = 'Signing in…';
-
-    const submissionId = Date.now() + '_' + Math.random().toString(36).slice(2, 10);
-    const payload = {
-      action: 'sign_in',
-      submission_id: submissionId,
-      care_centre:   document.getElementById('careCentre').value,
-      nurse_name:    document.getElementById('nurseName').value.trim(),
-      employee_id:   document.getElementById('employeeId').value.trim(),
-      emp_type:      document.getElementById('empType').value,
-      duty_date:     dutyDateEl.value,
-      duty_time:     dutyTimeEl.value,
-      patient_name:  document.getElementById('patientName').value.trim(),
-      location_text: document.getElementById('locationText').value.trim(),
-      remarks:       document.getElementById('remarks').value.trim() || null,
-      latitude:      coords.lat,
-      longitude:     coords.lng,
-      accuracy_meters: Math.round(coords.accuracy),
-      photo_base64:  capturedPhotoBase64
-    };
-
-    const res = await apiPostWithRetry(payload, 3);
-
-    if (res.ok) {
-      submitting = false;
-      clearDraft();
-      openShift = res.data && res.data.row ? res.data.row : null;
-      showSignInSuccess(payload, openShift);
+    if (!list.length) {
+      card.classList.add('hidden');
       return;
     }
 
-    if (res.status === 409) {
-      try {
-        const open = await fetchOpenShift(payload.employee_id);
-        if (open) {
-          submitting = false;
-          clearDraft();
-          openShift = open;
-          showSignInSuccess(payload, open);
-          return;
-        }
-      } catch (err) {}
-    }
-
-    submitting = false;
-    refreshSubmitState();
-    queueSubmission(payload);
-    signInErr.innerHTML = 'Could not reach the server: ' + escapeHtmlLocal(res.message || 'network error') +
-      '<br>Your entry is saved on this phone and will be retried automatically.' +
-      '<br><button type="button" class="retry" id="retrySignInBtn">Retry now</button>';
-    signInErr.style.display = 'block';
-    const btn = document.getElementById('retrySignInBtn');
-    if (btn) btn.addEventListener('click', () => { signInErr.style.display = 'none'; signInForm.requestSubmit(); });
-  });
-
-  function openSignOutForm(row){
-    hideAllScreens();
-    profileBar.classList.remove('hidden');
-    signOutFormArea.classList.remove('hidden');
-    signOutErr.style.display = 'none';
-
-    const thumb = row.photo_base64
-      ? '<img class="summary-thumb" src="' + row.photo_base64 + '" alt="Sign-in photo">'
-      : '';
-
-    shiftSummary.innerHTML =
-      thumb +
-      '<span class="sum-row"><b>Nurse:</b> ' + escapeHtmlLocal(row.nurse_name) + ' (' + escapeHtmlLocal(row.employee_id) + ')</span>' +
-      '<span class="sum-row"><b>Patient:</b> ' + escapeHtmlLocal(row.patient_name) + '</span>' +
-      '<span class="sum-row"><b>Signed in:</b> ' + escapeHtmlLocal(fmtDateTime(row.sign_in_at)) + '</span>' +
-      '<span class="sum-row"><b>Sign-in location:</b> ' + escapeHtmlLocal(row.location_text) + '</span>' +
-      (row.remarks ? '<span class="sum-row"><b>Sign-in remarks:</b> ' + escapeHtmlLocal(row.remarks) + '</span>' : '');
-
-    const outLoc = document.getElementById('outLocationText');
-    if (!outLoc.value) outLoc.value = row.location_text || '';
-
-    tickClock();
-    refreshSubmitState();
+    card.classList.remove('hidden');
+    $('unclosedList').innerHTML = list.map(function (r) {
+      return (
+        '<div class="pending-item">' +
+          '<div class="pi-top">' +
+            '<span>' + esc(r.hospital_name || 'Hospital') + '</span>' +
+            '<span>' + esc(r.sign_in_date) + '</span>' +
+          '</div>' +
+          '<div class="pi-sub">' +
+            'Signed in: ' + esc(fmtDT(r.sign_in_time)) + '<br>' +
+            'Location: ' + esc(r.sign_in_location || '-') +
+          '</div>' +
+          '<button class="mini-btn warn" type="button" data-close-shift="' + esc(r.id) + '">Sign Out This Shift</button>' +
+        '</div>'
+      );
+    }).join('');
   }
 
-  signOutForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    signOutErr.style.display = 'none';
+  /* ---------------- Submit Sign In ---------------- */
+  async function handleSignIn() {
+    hideToast();
+    var profile = state.profiles.find(function (p) { return p.emp_id === state.selectedEmpId; });
+    if (!profile) { swipeInCtrl.reset(); return showToast('Please select your name first.', 'err'); }
 
-    if (!openShift) { checkShiftStatus(); return; }
-    if (!signOutForm.checkValidity()) { signOutForm.reportValidity(); return; }
-    if (geoState !== 'ok' || !coords) {
-      showLocationBlocked('Location has not been captured yet. Please wait a moment or tap Retry.');
-      return;
-    }
+    var hospital = $('hospitalInput').value.trim();
+    if (!hospital) { swipeInCtrl.reset(); return showToast('Hospital Name is mandatory.', 'err'); }
+    if (!state.gps.ready) { swipeInCtrl.reset(); return showToast('GPS location is required. Tap Refresh GPS.', 'err'); }
+    if (!state.inPhotoBlob) { swipeInCtrl.reset(); return showToast('Please capture a live Sign-In photo first.', 'err'); }
 
-    submitting = true;
-    signOutSubmitBtn.disabled = true;
-    signOutSubmitBtn.textContent = 'Signing out…';
+    swipeInCtrl.setBusy('Uploading compressed photo...');
 
-    const payload = {
-      action: 'sign_out',
-      submission_id: openShift.submission_id,
-      employee_id:   openShift.employee_id,
-      location_text: document.getElementById('outLocationText').value.trim(),
-      remarks:       document.getElementById('outRemarks').value.trim() || null,
-      latitude:      coords.lat,
-      longitude:     coords.lng,
-      accuracy_meters: Math.round(coords.accuracy)
-    };
-
-    const res = await apiPostWithRetry(payload, 3);
-
-    if (res.ok) {
-      submitting = false;
-      const row = res.data && res.data.row ? res.data.row : openShift;
-      openShift = null;
-      showSignOutSuccess(row, payload);
-      return;
-    }
-
-    submitting = false;
-    refreshSubmitState();
-    queueSubmission(payload);
-    signOutErr.innerHTML = 'Could not reach the server: ' + escapeHtmlLocal(res.message || 'network error') +
-      '<br>Your sign-out is saved on this phone and will be retried automatically.' +
-      '<br><button type="button" class="retry" id="retrySignOutBtn">Retry now</button>';
-    signOutErr.style.display = 'block';
-    const btn = document.getElementById('retrySignOutBtn');
-    if (btn) btn.addEventListener('click', () => { signOutErr.style.display = 'none'; signOutForm.requestSubmit(); });
-  });
-
-  /* ============================================================
-     Success screens
-     ============================================================ */
-  function resetSuccessButtons(){
-    successActionBtn.style.display = 'none';
-    successActionBtn.onclick = null;
-    successDoneLink.style.display = 'none';
-    successDoneLink.onclick = null;
-  }
-
-  function showSignInSuccess(payload, row){
-    hideAllScreens();
-    successArea.classList.remove('hidden');
-    resetSuccessButtons();
-
-    successTitle.textContent = 'Signed in';
-    successSubtitle.textContent = 'Your sign-in, photo, time and location have been recorded.';
-
-    const signInAt = (row && row.sign_in_at) || new Date().toISOString();
-    const mapLink = `<a href="https://maps.google.com/?q=${payload.latitude},${payload.longitude}" target="_blank" style="color:var(--pulse-deep);">View on map</a>`;
-
-    successDetails.innerHTML = `
-      <div><b>Nurse:</b> ${escapeHtmlLocal(payload.nurse_name)} (${escapeHtmlLocal(payload.employee_id)})</div>
-      <div><b>Centre:</b> ${escapeHtmlLocal(payload.care_centre)}</div>
-      <div><b>Patient:</b> ${escapeHtmlLocal(payload.patient_name)}</div>
-      <div><b>Signed in:</b> ${escapeHtmlLocal(fmtDateTime(signInAt))}</div>
-      <div><b>Location:</b> ${escapeHtmlLocal(payload.location_text)}</div>
-      <div><b>GPS:</b> ${Number(payload.latitude).toFixed(5)}, ${Number(payload.longitude).toFixed(5)} &nbsp; ${mapLink}</div>
-    `;
-
-    successActionBtn.textContent = 'Sign Out now';
-    successActionBtn.style.display = 'block';
-    successActionBtn.onclick = () => {
-      if (openShift) openSignOutForm(openShift);
-      else checkShiftStatus();
-    };
-  }
-
-  function showSignOutSuccess(row, payload){
-    hideAllScreens();
-    successArea.classList.remove('hidden');
-    resetSuccessButtons();
-
-    const safeRow = row || {};
-    successTitle.textContent = 'Signed out';
-    successSubtitle.textContent = 'Your sign-out time and location have been recorded.';
-
-    const signInAt  = safeRow.sign_in_at || null;
-    const signOutAt = safeRow.sign_out_at || new Date().toISOString();
-    const durationMs = signInAt
-      ? (new Date(signOutAt).getTime() - new Date(signInAt).getTime())
-      : null;
-    const durationStr = durationMs !== null ? fmtDuration(durationMs) : '—';
-
-    const mapLink = `<a href="https://maps.google.com/?q=${payload.latitude},${payload.longitude}" target="_blank" style="color:var(--pulse-deep);">View on map</a>`;
-
-    successDetails.innerHTML = `
-      <div><b>Nurse:</b> ${escapeHtmlLocal(safeRow.nurse_name || '')} (${escapeHtmlLocal(safeRow.employee_id || '')})</div>
-      <div><b>Patient:</b> ${escapeHtmlLocal(safeRow.patient_name || '—')}</div>
-      <div><b>Signed in:</b> ${escapeHtmlLocal(signInAt ? fmtDateTime(signInAt) : '—')}</div>
-      <div><b>Signed out:</b> ${escapeHtmlLocal(fmtDateTime(signOutAt))}</div>
-      <div><b>Total duration:</b> ${durationStr}</div>
-      <div><b>Sign-out location:</b> ${escapeHtmlLocal(payload.location_text)}</div>
-      <div><b>GPS:</b> ${Number(payload.latitude).toFixed(5)}, ${Number(payload.longitude).toFixed(5)} &nbsp; ${mapLink}</div>
-    `;
-
-    successDoneLink.textContent = 'Done';
-    successDoneLink.style.display = 'inline-block';
-    successDoneLink.onclick = (e) => {
-      e.preventDefault();
-      window.location.reload();
-    };
-  }
-
-  /* ============================================================
-     Draft autosave / restore (sign-in form only)
-     ============================================================ */
-  const DRAFT_KEY = 'apollo_attendance_draft_v2';
-  const DRAFT_MAX_AGE_MS = 6 * 60 * 60 * 1000;
-
-  function saveDraft(){
     try {
-      const pn = document.getElementById('patientName').value;
-      const lt = document.getElementById('locationText').value;
-      const rm = document.getElementById('remarks').value;
-      if (!capturedPhotoBase64 && !pn && !lt && !rm) {
-        localStorage.removeItem(DRAFT_KEY);
-        return;
-      }
-      const draft = {
-        savedAt: Date.now(),
-        patientName: pn,
-        locationText: lt,
-        remarks: rm,
-        photoBase64: capturedPhotoBase64 || ''
+      var photoUrl = await uploadCompressedPhoto(state.inPhotoBlob, 'in', profile.emp_id);
+      swipeInCtrl.setBusy('Saving Sign In...');
+
+      var now = new Date();
+      var record = {
+        id: 'ATT-' + now.getTime(),
+        emp_id: profile.emp_id,
+        physio_name: profile.name,
+        unit: profile.unit || '',
+        sign_in_date: todayKey(),
+        sign_in_time: now.toISOString(),
+        sign_in_location: state.gps.address,
+        sign_in_lat: state.gps.lat,
+        sign_in_lng: state.gps.lng,
+        hospital_name: hospital,
+        sign_in_photo: photoUrl,
+        status: 'Active'
       };
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-    } catch (e) {}
+
+      var ins = await sb.from('attendance').insert(record);
+      if (ins.error) {
+        if (ins.error.code === '23505') throw new Error('You already have an active shift today.');
+        throw ins.error;
+      }
+
+      $('hospitalInput').value = '';
+      showToast('Signed in successfully!', 'ok');
+      await selectPhysio(profile.emp_id);
+    } catch (err) {
+      swipeInCtrl.reset();
+      showToast(err.message || String(err), 'err');
+    }
   }
 
-  function clearDraft(){ try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+  /* ---------------- Submit Sign Out ---------------- */
+  async function handleSignOut() {
+    hideToast();
+    if (!state.activeShift) { swipeOutCtrl.reset(); return showToast('No active shift found.', 'err'); }
 
-  function restoreDraftIfAny(){
-    let draft;
+    var preName = $('preNameInput').value.trim();
+    var visited = $('visitedInput').value.trim();
+    var assessed = $('assessedInput').value.trim();
+    var converted = $('convertedInput').value.trim();
+    var remarks = $('remarksInput').value.trim();
+
+    if (!preName) { swipeOutCtrl.reset(); return showToast('PRE Name is mandatory for Sign Out.', 'err'); }
+    if (visited === '' || Number(visited) < 0) { swipeOutCtrl.reset(); return showToast('Patients Visited is mandatory for Sign Out.', 'err'); }
+    if (assessed === '' || Number(assessed) < 0) { swipeOutCtrl.reset(); return showToast('Assessments Done is mandatory for Sign Out.', 'err'); }
+    if (converted === '' || Number(converted) < 0) { swipeOutCtrl.reset(); return showToast('Converted count is mandatory for Sign Out.', 'err'); }
+    if (!remarks) { swipeOutCtrl.reset(); return showToast('Remarks are mandatory for Sign Out.', 'err'); }
+    if (!state.gps.ready) { swipeOutCtrl.reset(); return showToast('GPS location is required. Tap Refresh GPS.', 'err'); }
+    if (!state.outPhotoBlob) { swipeOutCtrl.reset(); return showToast('Please capture a live Sign-Out photo first.', 'err'); }
+
+    swipeOutCtrl.setBusy('Uploading compressed photo...');
+
     try {
-      const raw = localStorage.getItem(DRAFT_KEY);
-      if (!raw) return;
-      draft = JSON.parse(raw);
-    } catch (e) { return; }
-    if (!draft || !draft.savedAt || (Date.now() - draft.savedAt) > DRAFT_MAX_AGE_MS) {
-      clearDraft(); return;
+      var photoUrl = await uploadCompressedPhoto(state.outPhotoBlob, 'out', state.activeShift.emp_id);
+      swipeOutCtrl.setBusy('Saving Sign Out...');
+
+      var nowIso = new Date().toISOString();
+      var duration = formatDurationSaved(state.activeShift.sign_in_time, nowIso);
+
+      var patch = {
+        sign_out_time: nowIso,
+        sign_out_location: state.gps.address,
+        sign_out_lat: state.gps.lat,
+        sign_out_lng: state.gps.lng,
+        pre_name: preName,
+        patients_visited: visited,
+        assessments_done: assessed,
+        converted: converted,
+        remarks: remarks,
+        sign_out_photo: photoUrl,
+        duration: duration,
+        status: 'Completed'
+      };
+
+      var upd = await sb
+        .from('attendance')
+        .update(patch)
+        .eq('id', state.activeShift.id)
+        .is('sign_out_time', null);
+
+      if (upd.error) throw upd.error;
+
+      var completedRecord = Object.assign({}, state.activeShift, patch);
+
+      $('preNameInput').value = '';
+      $('visitedInput').value = '';
+      $('assessedInput').value = '';
+      $('convertedInput').value = '';
+      $('remarksInput').value = '';
+
+      showToast('Signed out successfully! Shift duration: ' + duration, 'ok');
+      await selectPhysio(state.selectedEmpId, { justCompleted: completedRecord });
+    } catch (err) {
+      swipeOutCtrl.reset();
+      showToast(err.message || String(err), 'err');
     }
-    if (draft.patientName)  document.getElementById('patientName').value  = draft.patientName;
-    if (draft.locationText) document.getElementById('locationText').value = draft.locationText;
-    if (draft.remarks)      document.getElementById('remarks').value      = draft.remarks;
-    if (draft.photoBase64) {
-      capturedPhotoBase64 = draft.photoBase64;
-      photoPreview.src = capturedPhotoBase64;
-      photoPreviewWrap.style.display = 'block';
-      photoCaptureBtn.style.display = 'none';
-    }
-    const note = document.createElement('div');
-    note.className = 'draft-restored-note';
-    note.textContent = '\u2713 Your previous entry was restored — please continue below.';
-    signInForm.insertBefore(note, signInForm.firstChild);
-    setTimeout(() => note.remove(), 6000);
   }
 
-  ['patientName','locationText','remarks'].forEach(id => {
-    const el = document.getElementById(id);
-    el.addEventListener('input', saveDraft);
-    el.addEventListener('change', saveDraft);
+  /* ---------------- Event Listeners ---------------- */
+  $('profileSelect').addEventListener('change', function (e) {
+    hideToast();
+    selectPhysio(e.target.value);
+  });
+  $('refreshBtn').addEventListener('click', loadBootstrap);
+  $('inGpsBtn').addEventListener('click', captureGps);
+  $('outGpsBtn').addEventListener('click', captureGps);
+
+  $('inCamBtn').addEventListener('click', function () { openCamera('in'); });
+  $('outCamBtn').addEventListener('click', function () { openCamera('out'); });
+  $('camCloseBtn').addEventListener('click', closeCameraModal);
+  $('camCaptureBtn').addEventListener('click', captureCameraFrame);
+  $('camFlipBtn').addEventListener('click', function () {
+    state.camFacing = state.camFacing === 'user' ? 'environment' : 'user';
+    startCameraStream();
   });
 
-  /* ============================================================
-     Clock ticker
-     ============================================================ */
-  setInterval(tickClock, 15000);
-  tickClock();
+  window.addEventListener('pagehide', stopCameraStream);
 
-  /* ============================================================
-     Service worker
-     ============================================================ */
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('service-worker.js').catch(() => {});
-    });
-    let hasReloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (hasReloaded) return;
-      hasReloaded = true;
-      window.location.reload();
-    });
-  }
+  $('newSignInBtn').addEventListener('click', function () {
+    hideToast();
+    state.forceShowSignIn = true;
+    swipeInCtrl.reset();
+    renderView();
+  });
 
-  /* ============================================================
-     Init
-     ============================================================ */
-  (function initApp(){
-    const profile = getSavedProfile();
-    if (profile) {
-      applyProfileToForm(profile);
-      revealLocationGate();
-      resyncProfileFromServer(profile);
-    } else {
-      hideAllScreens();
-      profileBar.classList.add('hidden');
-      profileGateArea.classList.remove('hidden');
-    }
-    refreshSubmitState();
-  })();
+  $('unclosedList').addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-close-shift]');
+    if (!btn) return;
+    var id = btn.getAttribute('data-close-shift');
+    var target = state.unclosedShifts.find(function (r) { return r.id === id; });
+    if (!target) return;
+    hideToast();
+    closeCameraModal();
+    state.activeShift = target;
+    state.isOverdueSelected = true;
+    swipeOutCtrl.reset();
+    renderView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  $('cancelOverdueBtn').addEventListener('click', function () {
+    hideToast();
+    selectPhysio(state.selectedEmpId);
+  });
+
+  updateClock();
+  setInterval(updateClock, 1000);
+  loadBootstrap();
+})();
 </script>
 </body>
 </html>
