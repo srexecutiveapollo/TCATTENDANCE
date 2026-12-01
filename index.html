@@ -556,7 +556,7 @@
       <span class="ab-timer" id="activeTimer">00:00:00</span>
     </div>
     <div class="ab-meta" id="activeMeta"></div>
-    <div class="ab-eod">Complete Sign-Out before 11:59 PM today, otherwise it will be marked Out Missing.</div>
+    <div class="ab-eod">Complete Sign-Out before 11:59 PM today, otherwise it will be marked Sign-Out Missing.</div>
   </section>
 
   <!-- SHIFT COMPLETED SUMMARY CARD -->
@@ -675,7 +675,7 @@
 
   <!-- Previous Days' Shifts Marked Out Missing (Read-only, EOD Passed) -->
   <section class="card unclosed-card hidden" id="unclosedCard">
-    <div class="card-title">Missed Sign-Outs (Out Missing)</div>
+    <div class="card-title">Last Shift: Sign-Out Missing</div>
     <div id="unclosedList"></div>
   </section>
 </main>
@@ -872,7 +872,7 @@
         closeCameraModal();
         markOverdueOutMissing(state.activeShift.emp_id).then(function () {
           state.handlingEodRollover = false;
-          showToast('EOD (11:59 PM) passed without Sign-Out. Shift marked as Out Missing.', 'err');
+          showToast('EOD (11:59 PM) passed without Sign-Out. Shift marked as Sign-Out Missing.', 'err');
           selectPhysio(state.selectedEmpId);
         });
         return;
@@ -1301,7 +1301,7 @@
 
   function renderMissedShifts() {
     var card = $('unclosedCard');
-    var list = state.missedShifts.slice(0, 5);
+    var list = state.missedShifts.slice(0, 1); // only the most recent missed shift
 
     if (!list.length) {
       card.classList.add('hidden');
@@ -1314,13 +1314,13 @@
         '<div class="pending-item">' +
           '<div class="pi-top">' +
             '<span>' + esc(r.hospital_name || 'Hospital') + ' (' + esc(rowDateKey(r) || r.sign_in_date || '-') + ')</span>' +
-            '<span class="missed-badge">OUT MISSING</span>' +
+            '<span class="missed-badge">SIGN-OUT MISSING</span>' +
           '</div>' +
           '<div class="pi-sub">' +
             'Signed in: ' + esc(fmtDT(r.sign_in_time)) + '<br>' +
             'Location: ' + esc(r.sign_in_location || '-') +
           '</div>' +
-          '<div class="missed-note">Sign-out was not completed before EOD (11:59 PM). Locked as Out Missing.</div>' +
+          '<div class="missed-note">Sign-out was not completed before EOD (11:59 PM). Locked as Sign-Out Missing. Sign-out is not allowed on a later day.</div>' +
         '</div>'
       );
     }).join('');
@@ -1383,7 +1383,7 @@
     if (rowDateKey(state.activeShift) !== tk || isMarkedMissingStatus(state.activeShift)) {
       swipeOutCtrl.reset();
       await markOverdueOutMissing(state.activeShift.emp_id);
-      showToast('Sign-out deadline (EOD 11:59 PM) has passed. Marked as Out Missing.', 'err');
+      showToast('Sign-out deadline (EOD 11:59 PM) has passed. Marked as Sign-Out Missing.', 'err');
       await selectPhysio(state.selectedEmpId);
       return;
     }
@@ -1426,13 +1426,20 @@
         status: 'Completed'
       };
 
+      var todayNow = todayKey(); // re-check in case midnight passed while filling the form
       var upd = await sb
         .from('attendance')
         .update(patch)
         .eq('id', state.activeShift.id)
-        .is('sign_out_time', null);
+        .eq('sign_in_date', todayNow)   // same day only
+        .eq('status', 'Active')         // not already Signout Missing
+        .is('sign_out_time', null)
+        .select('id');
 
       if (upd.error) throw upd.error;
+      if (!upd.data || !upd.data.length) {
+       throw new Error('Sign-out not allowed. This shift is closed or was marked Sign-Out Missing.');
+      }
 
       var completedRecord = Object.assign({}, state.activeShift, patch);
 
